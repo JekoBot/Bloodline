@@ -648,7 +648,7 @@ function castSweep(state, genes) {
     let cooldown = BL.CONFIG.bossSkills.sweep.cooldown * tempo(state);
     if (H().hasBossTrait(state, "rend")) cooldown = cooldown * 1.15;
     boss.skillTimers.sweep = cooldown;
-    H().playAnimation(state, boss, "attack");
+    H().playAnimation(state, boss, "swipe");       // its claw swipe, distinct from the overhead smash
     return true;
 }
 
@@ -775,6 +775,7 @@ function updatePhases(state, dt) {
     if (hpPhase > boss.hpPhase) {
         boss.hpPhase = hpPhase;
         H().addEvent(state, "The boss entered phase " + (hpPhase + 1) + " and attacks faster");
+        H().playAnimation(state, boss, "transform");
     }
 
     if (!state.treasure && !phases.enraged && state.time > settings.enrageTime) {

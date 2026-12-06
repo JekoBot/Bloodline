@@ -360,6 +360,14 @@ function createBattleState(party, bossPopulation, level, options) {
         }
     }
 
+    // Entrances (visual only): the party drops in one after another, the boss roars
+    for (let i = 0; i < fighters.length; i++) {
+        playAnimation(state, fighters[i], "spawn");
+        fighters[i].animation.startTime += i * 0.12;
+        fighters[i].animation.endTime += i * 0.12;
+    }
+    playAnimation(state, state.boss, "spawn");
+
     return state;
 }
 
@@ -378,8 +386,24 @@ function animationLength(sheetName, animationName) {
     if (!animation || animation.loop) {
         return 0;
     }
+    if (animation.durations) {
+        let total = 0;
+        for (let i = 0; i < animation.durations.length; i++) {
+            total += animation.durations[i];
+        }
+        return total;
+    }
     return animation.count / animation.fps;
 }
+
+// True if this sheet has the animation (older art may not have the newer ones)
+function sheetHasAnimation(sheetName, animationName) {
+    const data = BL.ASSET_DATA;
+    return Boolean(data && data.sheets[sheetName] && data.sheets[sheetName].animations[animationName]);
+}
+
+// Which special attack animation each role plays on a critical hit (Power Strike)
+const CRIT_ANIMATION = { tank: "crit", melee: "crit", ranged: "charged", healer: "burst" };
 
 // Seconds a one-shot effect lasts
 function effectLength(effectName) {
@@ -397,7 +421,17 @@ function playAnimation(state, unit, animationName) {
     if (current.name === "death") {
         return;     // dead units stay down
     }
-    if (animationName === "hurt") {
+    // Older sheets may not have the newer animations: use the closest one
+    if (!sheetHasAnimation(unit.sheet, animationName) && BL.ASSET_DATA && BL.ASSET_DATA.sheets[unit.sheet]) {
+        if (animationName === "block") {
+            animationName = "hurt";
+        } else if (animationName === "victory" || animationName === "spawn" || animationName === "transform") {
+            return;
+        } else if (animationName !== "idle") {
+            animationName = "attack";
+        }
+    }
+    if (animationName === "hurt" || animationName === "block") {
         // A short hurt flash never cuts off an attack that is still playing,
         // and is not replayed on every single hit
         const stillPlaying = state.time < current.endTime;
@@ -659,7 +693,12 @@ function damageFighter(state, fighter, amount, source) {
     }
 
     addFloatingText(state, fighter.x, fighter.y - 20, Math.round(realDamage), "#ff6b6b");
-    playAnimation(state, fighter, "hurt");
+    // Visual only: the Tank braces behind its shield for small hits
+    if (fighter.ai === "tank" && realDamage < fighter.maxHp * 0.15) {
+        playAnimation(state, fighter, "block");
+    } else {
+        playAnimation(state, fighter, "hurt");
+    }
     sound(state, "hurt");
     if (realDamage > fighter.maxHp * 0.18) {
         addHitStop(state);
@@ -758,6 +797,7 @@ function addStagger(state, damage) {
             boss.action = null;
         }
         state.staggerCount = (state.staggerCount || 0) + 1;
+        playAnimation(state, boss, "stagger");
         addShake(state, 6);
         addCallout(state, boss, "Staggered!", "#ffd75a");
         addFeed(state, "The boss is staggered!", "party");
@@ -856,6 +896,13 @@ function updateMeleeFighter(state, fighter, dt) {
         addMeleeEffects(state, fighter);
         damageBoss(state, fighter, fighter.power * strikeMultiplier(state, fighter));
         fighter.attackTimer = ATTACK_COOLDOWN;
+        // Visual only: Power Strike plays the role's crit animation; warriors
+        // alternate their normal slash with a two-hit combo
+        if (fighter.lastStrikeTime === state.time) {
+            playAnimation(state, fighter, CRIT_ANIMATION[fighter.ai] || "attack");
+        } else if (fighter.ai === "melee" && fighter.attackNumber % 2 === 0) {
+            playAnimation(state, fighter, "combo");
+        }
 
         // Boss trait Thorns: hitting it in melee hurts
         if (hasBossTrait(state, "thorns")) {
@@ -873,6 +920,7 @@ function strikeMultiplier(state, fighter) {
         state.partySkillEvents.strike += 1;
         addFeed(state, fighter.name + " landed a Power Strike", "party", "strike" + fighter.id, 4);
         addCallout(state, fighter, "Strike!", "#ffcf8a");
+        fighter.lastStrikeTime = state.time;     // for the crit animation (visual only)
         return 2.2;
     }
     return 1;
@@ -926,7 +974,14 @@ function updateRangedFighter(state, fighter, dt) {
             poison: fighter.skills.indexOf("poison") !== -1 && fighter.hexTimer <= 0,
             owner: fighter
         });
-        playAnimation(state, fighter, "attack");
+        // Visual only: charged shot on a Power Strike, snap shot while on the move
+        if (fighter.lastStrikeTime === state.time) {
+            playAnimation(state, fighter, CRIT_ANIMATION[fighter.ai] || "attack");
+        } else if (isMoving(fighter)) {
+            playAnimation(state, fighter, "quickdraw");
+        } else {
+            playAnimation(state, fighter, "attack");
+        }
         fighter.attackTimer = ATTACK_COOLDOWN;
     }
 }
@@ -1063,6 +1118,8 @@ function updateHealer(state, fighter, dt) {
                 fallen.stats.died = false;
                 fallen.hp = fallen.maxHp * 0.4;
                 fallen.animation = { name: "idle", startTime: state.time, endTime: state.time };
+                playAnimation(state, fallen, "spawn");       // gets back up (visual only)
+                playAnimation(state, fighter, "burst");
                 addEffect(state, "heal_land", fallen.x, fallen.y, { follow: fallen, offsetY: 8 });
                 addFloatingText(state, fallen.x, fallen.y - 24, "Revived", "#7dff9b");
                 state.partySkillEvents.revive += 1;
@@ -1097,7 +1154,12 @@ function updateHealer(state, fighter, dt) {
 
     if (mostHurt && allyDistance <= fighter.range && fighter.attackTimer <= 0 && fighter.hexTimer <= 0) {
         healFighter(state, fighter, mostHurt, fighter.power);
-        playAnimation(state, fighter, "attack");
+        // Visual only: a heal that restores a big share of the ally's health is a burst
+        if (fighter.power >= mostHurt.maxHp * 0.3) {
+            playAnimation(state, fighter, "burst");
+        } else {
+            playAnimation(state, fighter, "attack");
+        }
         // Staff glow (soft, the sheet already has a sparkle) and the heal landing on the ally
         let staffOffset = 7;
         if (fighter.facingLeft) {
@@ -1578,6 +1640,7 @@ function updateBoss(state, dt) {
         boss.retargetTimer = 0;      // new pattern picks its own target right away
         boss.shotsLeft = 0;
         addEffect(state, "boss_pattern_switch", boss.x, boss.y, { follow: boss });
+        playAnimation(state, boss, "transform");
         if (boss.traits.length > 0) {
             const traitNames = [];
             for (let i = 0; i < boss.traits.length; i++) {
@@ -1959,10 +2022,48 @@ function currentSheetFrame(state, unit) {
     let animationName = unit.animation.name;
     let elapsed = state.time - unit.animation.startTime;
     if (animationName !== "death" && state.time >= unit.animation.endTime) {
-        animationName = "idle";
+        animationName = baseAnimation(state, unit);
         elapsed = state.time;
     }
     return BL.Assets.sheetFrame(unit.sheet, animationName, elapsed);
+}
+
+// Did this unit move during the last step? (lastX/lastY are set before it moves)
+function isMoving(unit) {
+    if (unit.lastX === undefined) {
+        return false;
+    }
+    return Math.abs(unit.x - unit.lastX) + Math.abs(unit.y - unit.lastY) > 0.15;
+}
+
+// The looping animation a unit shows when nothing else is playing:
+//   boss: idle, or a hunched enraged idle once it is low or enraged
+//   party: walking forward, stepping back (facing the boss), channelling (Healer
+//   with a hurt ally nearby), or idle. Visual only.
+function baseAnimation(state, unit) {
+    let name = "idle";
+    if (unit === state.boss) {
+        const enraged = unit.phases && unit.phases.enraged;
+        if (enraged || unit.hp < unit.maxHp * 0.33) {
+            name = "idleEnraged";
+        }
+    } else if (isMoving(unit)) {
+        // Moving the way it faces = walking forward, otherwise backing away
+        const movingLeft = unit.x < unit.lastX;
+        name = movingLeft === Boolean(unit.facingLeft) ? "move" : "return";
+    } else if (unit.ai === "healer") {
+        for (let i = 0; i < state.fighters.length; i++) {
+            const ally = state.fighters[i];
+            if (ally.alive && ally.hp < ally.maxHp * 0.7) {
+                name = "channel";
+                break;
+            }
+        }
+    }
+    if (!sheetHasAnimation(unit.sheet, name)) {
+        name = "idle";
+    }
+    return name;
 }
 
 // Arena layers that go under the units: floor, crystals, torches.
@@ -2253,6 +2354,31 @@ function drawBattle(ctx, state) {
 // Game loop (requestAnimationFrame with a fixed time step)
 // ---------------------------------------------------------------------------
 
+const OUTRO_SECONDS = 1.6;
+
+// Victory poses for the survivors and the boss's death (or its roar if it won)
+function startOutro(state) {
+    state.outroLeft = OUTRO_SECONDS;
+    if (state.won) {
+        if (!state.treasure) {
+            playAnimation(state, state.boss, "death");
+        }
+        for (let i = 0; i < state.fighters.length; i++) {
+            const fighter = state.fighters[i];
+            if (fighter.alive) {
+                fighter.lastX = fighter.x;
+                fighter.lastY = fighter.y;
+                // a small delay per member so they don't all jump in step
+                playAnimation(state, fighter, "victory");
+                fighter.animation.startTime += i * 0.08;
+                fighter.animation.endTime += i * 0.08;
+            }
+        }
+    } else {
+        playAnimation(state, state.boss, "transform");
+    }
+}
+
 function gameLoop(timestamp) {
     if (!currentState) {
         return;
@@ -2278,10 +2404,22 @@ function gameLoop(timestamp) {
         timeAccumulator -= BATTLE_DT;
     }
 
+    // Outro (visual only): the result is already decided and saved; let the
+    // victory poses or the boss's death play for a moment before the results screen
+    if (currentState.finished && currentState.outroLeft !== undefined) {
+        currentState.time += frameSeconds;
+        currentState.outroLeft -= frameSeconds;
+    }
+
     drawBattle(currentContext, currentState);
 
-    if (currentState.finished) {
-        const result = finishBattle(currentState);
+    if (currentState.finished && currentState.outroLeft === undefined) {
+        currentState.finalResult = finishBattle(currentState);
+        startOutro(currentState);
+    }
+
+    if (currentState.finished && currentState.outroLeft <= 0) {
+        const result = currentState.finalResult;
         const callback = endCallback;
         animationFrameId = null;
         currentState = null;

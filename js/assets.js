@@ -180,6 +180,54 @@ BL.Assets.duration = function (fps, count) {
     return count / fps;
 };
 
+// How long one play of a sheet animation lasts, in seconds. Animations with
+// "durations" (seconds per frame, written by tools/make_assets.py) use those,
+// so an impact frame can be held longer than the frames around it.
+function animationSeconds(animation) {
+    if (animation.durations) {
+        let total = 0;
+        for (let i = 0; i < animation.durations.length; i++) {
+            total += animation.durations[i];
+        }
+        return total;
+    }
+    return animation.count / animation.fps;
+}
+
+// Which frame (0..count-1) of an animation to show after "elapsed" seconds
+function animationFrame(animation, elapsed) {
+    if (!animation.durations) {
+        return BL.Assets.frameAt(elapsed, animation.fps, animation.count, animation.loop);
+    }
+    let time = Math.max(elapsed, 0);
+    const total = animationSeconds(animation);
+    if (animation.loop) {
+        time = time % total;
+    }
+    for (let i = 0; i < animation.durations.length; i++) {
+        time -= animation.durations[i];
+        if (time < 0) {
+            return i;
+        }
+    }
+    return animation.count - 1;      // one-shot: hold the last frame
+}
+
+// True if a sheet has an animation with this name
+BL.Assets.hasAnimation = function (sheetName, animationName) {
+    const entry = entries[sheetName];
+    return Boolean(entry && entry.info.animations && entry.info.animations[animationName]);
+};
+
+// Seconds one play of a sheet animation lasts (0 if unknown)
+BL.Assets.sheetAnimationLength = function (sheetName, animationName) {
+    const entry = entries[sheetName];
+    if (!entry || !entry.info.animations || !entry.info.animations[animationName]) {
+        return 0;
+    }
+    return animationSeconds(entry.info.animations[animationName]);
+};
+
 // Frame inside a character sheet for a named animation (idle, attack, ...).
 // Returns the absolute frame index in the sheet, or 0 if unknown.
 BL.Assets.sheetFrame = function (sheetName, animationName, elapsed) {
@@ -191,7 +239,7 @@ BL.Assets.sheetFrame = function (sheetName, animationName, elapsed) {
     if (!animation) {
         return 0;
     }
-    return animation.start + BL.Assets.frameAt(elapsed, animation.fps, animation.count, animation.loop);
+    return animation.start + animationFrame(animation, elapsed);
 };
 
 // True once a one-shot sheet animation has played through
@@ -204,7 +252,7 @@ BL.Assets.sheetAnimationDone = function (sheetName, animationName, elapsed) {
     if (animation.loop) {
         return false;
     }
-    return elapsed >= animation.count / animation.fps;
+    return elapsed >= animationSeconds(animation);
 };
 
 // Frame of an effect / arena layer after "elapsed" seconds
