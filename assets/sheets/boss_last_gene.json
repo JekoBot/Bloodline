@@ -1,0 +1,37 @@
+{
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "facing": "left",
+  "animations": {
+    "idle": {
+      "start": 0,
+      "count": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "attack": {
+      "start": 4,
+      "count": 4,
+      "fps": 10,
+      "loop": false
+    },
+    "areaWindup": {
+      "start": 8,
+      "count": 4,
+      "fps": 6,
+      "loop": false
+    },
+    "hurt": {
+      "start": 12,
+      "count": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "death": {
+      "start": 14,
+      "count": 6,
+      "fps": 8,
+      "loop": false
+    }
+  }
+}

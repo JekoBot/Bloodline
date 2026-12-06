@@ -1,0 +1,219 @@
+{
+  "generatedBy": "tools/make_assets.py",
+  "assets": [
+    {
+      "path": "assets/sheets/tank.png",
+      "width": 448,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "data": "assets/sheets/tank.json",
+      "purpose": "Tank party member sprite sheet (idle, attack, hurt, death), faces right"
+    },
+    {
+      "path": "assets/sprites/tank.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Tank party member portrait for UI cards (first idle frame)"
+    },
+    {
+      "path": "assets/sheets/warrior.png",
+      "width": 448,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "data": "assets/sheets/warrior.json",
+      "purpose": "Warrior party member sprite sheet (idle, attack, hurt, death), faces right"
+    },
+    {
+      "path": "assets/sprites/warrior.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Warrior party member portrait for UI cards (first idle frame)"
+    },
+    {
+      "path": "assets/sheets/archer.png",
+      "width": 448,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "data": "assets/sheets/archer.json",
+      "purpose": "Archer party member sprite sheet (idle, attack, hurt, death), faces right"
+    },
+    {
+      "path": "assets/sprites/archer.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Archer party member portrait for UI cards (first idle frame)"
+    },
+    {
+      "path": "assets/sheets/healer.png",
+      "width": 448,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "data": "assets/sheets/healer.json",
+      "purpose": "Healer party member sprite sheet (idle, attack, hurt, death), faces right"
+    },
+    {
+      "path": "assets/sprites/healer.png",
+      "width": 32,
+      "height": 32,
+      "purpose": "Healer party member portrait for UI cards (first idle frame)"
+    },
+    {
+      "path": "assets/sheets/boss.png",
+      "width": 1280,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "data": "assets/sheets/boss.json",
+      "purpose": "Boss (The Blood Warden) sprite sheet (idle, attack, areaWindup, hurt, death), faces left"
+    },
+    {
+      "path": "assets/sprites/boss.png",
+      "width": 64,
+      "height": 64,
+      "purpose": "Boss (The Blood Warden) portrait for UI cards (first idle frame)"
+    },
+    {
+      "path": "assets/sheets/boss_gutterling.png",
+      "width": 1280,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "data": "assets/sheets/boss_gutterling.json",
+      "purpose": "Boss type: Gutterling sprite sheet (idle, attack, areaWindup, hurt, death), faces left"
+    },
+    {
+      "path": "assets/sprites/boss_gutterling.png",
+      "width": 64,
+      "height": 64,
+      "purpose": "Boss type: Gutterling portrait for UI cards (first idle frame)"
+    },
+    {
+      "path": "assets/sheets/boss_warden.png",
+      "width": 1280,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "data": "assets/sheets/boss_warden.json",
+      "purpose": "Boss type: Warden sprite sheet (idle, attack, areaWindup, hurt, death), faces left"
+    },
+    {
+      "path": "assets/sprites/boss_warden.png",
+      "width": 64,
+      "height": 64,
+      "purpose": "Boss type: Warden portrait for UI cards (first idle frame)"
+    },
+    {
+      "path": "assets/sheets/boss_thornback.png",
+      "width": 1280,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "data": "assets/sheets/boss_thornback.json",
+      "purpose": "Boss type: Thornback sprite sheet (idle, attack, areaWindup, hurt, death), faces left"
+    },
+    {
+      "path": "assets/sprites/boss_thornback.png",
+      "width": 64,
+      "height": 64,
+      "purpose": "Boss type: Thornback portrait for UI cards (first idle frame)"
+    },
+    {
+      "path": "assets/sheets/boss_hexmaw.png",
+      "width": 1280,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "data": "assets/sheets/boss_hexmaw.json",
+      "purpose": "Boss type: Hexmaw sprite sheet (idle, attack, areaWindup, hurt, death), faces left"
+    },
+    {
+      "path": "assets/sprites/boss_hexmaw.png",
+      "width": 64,
+      "height": 64,
+      "purpose": "Boss type: Hexmaw portrait for UI cards (first idle frame)"
+    },
+    {
+      "path": "assets/sheets/boss_ashen_choir.png",
+      "width": 1280,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "data": "assets/sheets/boss_ashen_choir.json",
+      "purpose": "Boss type: Ashen Choir sprite sheet (idle, attack, areaWindup, hurt, death), faces left"
+    },
+    {
+      "path": "assets/sprites/boss_ashen_choir.png",
+      "width": 64,
+      "height": 64,
+      "purpose": "Boss type: Ashen Choir portrait for UI cards (first idle frame)"
+    },
+    {
+      "path": "assets/sheets/boss_voidtooth.png",
+      "width": 1280,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "data": "assets/sheets/boss_voidtooth.json",
+      "purpose": "Boss type: Voidtooth sprite sheet (idle, attack, areaWindup, hurt, death), faces left"
+    },
+    {
+      "path": "assets/sprites/boss_voidtooth.png",
+      "width": 64,
+      "height": 64,
+      "purpose": "Boss type: Voidtooth portrait for UI cards (first idle frame)"
+    },
+    {
+      "path": "assets/sheets/boss_carrion_king.png",
+      "width": 1280,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "data": "assets/sheets/boss_carrion_king.json",
+      "purpose": "Boss type: Carrion King sprite sheet (idle, attack, areaWindup, hurt, death), faces left"
+    },
+    {
+      "path": "assets/sprites/boss_carrion_king.png",
+      "width": 64,
+      "height": 64,
+      "purpose": "Boss type: Carrion King portrait for UI cards (first idle frame)"
+    },
+    {
+      "path": "assets/sheets/boss_last_gene.png",
+      "width": 1280,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "data": "assets/sheets/boss_last_gene.json",
+      "purpose": "Boss type: The Last Gene sprite sheet (idle, attack, areaWindup, hurt, death), faces left"
+    },
+    {
+      "path": "assets/sprites/boss_last_gene.png",
+      "width": 64,
+      "height": 64,
+      "purpose": "Boss type: The Last Gene portrait for UI cards (first idle frame)"
+    },
+    {
+      "path": "assets/sheets/boss_hoarder.png",
+      "width": 1280,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "data": "assets/sheets/boss_hoarder.json",
+      "purpose": "Boss type: Gilded Hoarder sprite sheet (idle, attack, areaWindup, hurt, death), faces left"
+    },
+    {
+      "path": "assets/sprites/boss_hoarder.png",
+      "width": 64,
+      "height": 64,
+      "purpose": "Boss type: Gilded Hoarder portrait for UI cards (first idle frame)"
+    },
+    {
+      "path": "assets/preview.html",
+      "purpose": "open in a browser to see every animation at 4x"
+    }
+  ]
+}

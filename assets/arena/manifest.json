@@ -1,0 +1,48 @@
+{
+  "drawOrder": [
+    "background",
+    "crystal_glow",
+    "torch_flame",
+    "(game: telegraphs, boss, party, projectiles, text)",
+    "decor_front",
+    "(game: top HUD bar, 30px)"
+  ],
+  "assets": [
+    {
+      "path": "assets/arena/background.png",
+      "size": [
+        900,
+        500
+      ],
+      "purpose": "Opaque arena floor, back wall, corner pillars, rune circle, vignette. Draw first."
+    },
+    {
+      "path": "assets/arena/crystal_glow.png",
+      "size": [
+        144,
+        28
+      ],
+      "frames": 6,
+      "data": "assets/arena/crystal_glow.json",
+      "purpose": "Pulsing blood-red crystal clusters at the edges. Draw after background."
+    },
+    {
+      "path": "assets/arena/torch_flame.png",
+      "size": [
+        96,
+        24
+      ],
+      "frames": 6,
+      "data": "assets/arena/torch_flame.json",
+      "purpose": "Animated wall torch flames over the sconces. Draw after background."
+    },
+    {
+      "path": "assets/arena/decor_front.png",
+      "size": [
+        900,
+        500
+      ],
+      "purpose": "Transparent edge ledge, corner stubs and chains. Draw above units, below the HUD bar."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "facing": "right",
+  "animations": {
+    "idle": {
+      "start": 0,
+      "count": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "attack": {
+      "start": 4,
+      "count": 4,
+      "fps": 10,
+      "loop": false
+    },
+    "hurt": {
+      "start": 8,
+      "count": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "death": {
+      "start": 10,
+      "count": 4,
+      "fps": 8,
+      "loop": false
+    }
+  }
+}

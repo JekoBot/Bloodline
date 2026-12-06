@@ -1,0 +1,11 @@
+{
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "frames": 8,
+  "fps": 16,
+  "loop": false,
+  "anchor": {
+    "x": 64,
+    "y": 64
+  }
+}

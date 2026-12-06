@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Bloodline asset preview</title>
+<style>
+  body { background: #1d1b26; color: #e8e4f0; font-family: sans-serif; margin: 20px; }
+  h2 { margin: 24px 0 8px; font-size: 18px; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+  .anim { text-align: center; font-size: 12px; color: #a9a3b8; }
+  canvas { background: #3a3648; image-rendering: pixelated; display: block; margin-bottom: 4px; }
+  label { font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Bloodline characters</h1>
+<label><input type="checkbox" id="light"> light background</label>
+<div id="list"></div>
+<script>
+// Sheet data is written in by tools/make_assets.py so this page works from file://
+var SHEETS = [
+  {
+    "name": "tank",
+    "size": 32,
+    "animations": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "start": 4,
+        "count": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "hurt": {
+        "start": 8,
+        "count": 2,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "start": 10,
+        "count": 4,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  },
+  {
+    "name": "warrior",
+    "size": 32,
+    "animations": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "start": 4,
+        "count": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "hurt": {
+        "start": 8,
+        "count": 2,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "start": 10,
+        "count": 4,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  },
+  {
+    "name": "archer",
+    "size": 32,
+    "animations": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "start": 4,
+        "count": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "hurt": {
+        "start": 8,
+        "count": 2,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "start": 10,
+        "count": 4,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  },
+  {
+    "name": "healer",
+    "size": 32,
+    "animations": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "start": 4,
+        "count": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "hurt": {
+        "start": 8,
+        "count": 2,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "start": 10,
+        "count": 4,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  },
+  {
+    "name": "boss",
+    "size": 64,
+    "animations": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "start": 4,
+        "count": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "areaWindup": {
+        "start": 8,
+        "count": 4,
+        "fps": 6,
+        "loop": false
+      },
+      "hurt": {
+        "start": 12,
+        "count": 2,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "start": 14,
+        "count": 6,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  },
+  {
+    "name": "boss_gutterling",
+    "size": 64,
+    "animations": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "start": 4,
+        "count": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "areaWindup": {
+        "start": 8,
+        "count": 4,
+        "fps": 6,
+        "loop": false
+      },
+      "hurt": {
+        "start": 12,
+        "count": 2,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "start": 14,
+        "count": 6,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  },
+  {
+    "name": "boss_warden",
+    "size": 64,
+    "animations": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "start": 4,
+        "count": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "areaWindup": {
+        "start": 8,
+        "count": 4,
+        "fps": 6,
+        "loop": false
+      },
+      "hurt": {
+        "start": 12,
+        "count": 2,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "start": 14,
+        "count": 6,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  },
+  {
+    "name": "boss_thornback",
+    "size": 64,
+    "animations": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "start": 4,
+        "count": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "areaWindup": {
+        "start": 8,
+        "count": 4,
+        "fps": 6,
+        "loop": false
+      },
+      "hurt": {
+        "start": 12,
+        "count": 2,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "start": 14,
+        "count": 6,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  },
+  {
+    "name": "boss_hexmaw",
+    "size": 64,
+    "animations": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "start": 4,
+        "count": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "areaWindup": {
+        "start": 8,
+        "count": 4,
+        "fps": 6,
+        "loop": false
+      },
+      "hurt": {
+        "start": 12,
+        "count": 2,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "start": 14,
+        "count": 6,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  },
+  {
+    "name": "boss_ashen_choir",
+    "size": 64,
+    "animations": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "start": 4,
+        "count": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "areaWindup": {
+        "start": 8,
+        "count": 4,
+        "fps": 6,
+        "loop": false
+      },
+      "hurt": {
+        "start": 12,
+        "count": 2,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "start": 14,
+        "count": 6,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  },
+  {
+    "name": "boss_voidtooth",
+    "size": 64,
+    "animations": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "start": 4,
+        "count": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "areaWindup": {
+        "start": 8,
+        "count": 4,
+        "fps": 6,
+        "loop": false
+      },
+      "hurt": {
+        "start": 12,
+        "count": 2,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "start": 14,
+        "count": 6,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  },
+  {
+    "name": "boss_carrion_king",
+    "size": 64,
+    "animations": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "start": 4,
+        "count": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "areaWindup": {
+        "start": 8,
+        "count": 4,
+        "fps": 6,
+        "loop": false
+      },
+      "hurt": {
+        "start": 12,
+        "count": 2,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "start": 14,
+        "count": 6,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  },
+  {
+    "name": "boss_last_gene",
+    "size": 64,
+    "animations": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "start": 4,
+        "count": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "areaWindup": {
+        "start": 8,
+        "count": 4,
+        "fps": 6,
+        "loop": false
+      },
+      "hurt": {
+        "start": 12,
+        "count": 2,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "start": 14,
+        "count": 6,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  },
+  {
+    "name": "boss_hoarder",
+    "size": 64,
+    "animations": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "attack": {
+        "start": 4,
+        "count": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "areaWindup": {
+        "start": 8,
+        "count": 4,
+        "fps": 6,
+        "loop": false
+      },
+      "hurt": {
+        "start": 12,
+        "count": 2,
+        "fps": 10,
+        "loop": false
+      },
+      "death": {
+        "start": 14,
+        "count": 6,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  }
+];
+var SCALE = 4;
+var players = [];
+
+SHEETS.forEach(function (sheet) {
+    var title = document.createElement("h2");
+    title.textContent = sheet.name + "  (" + sheet.size + "x" + sheet.size + ")";
+    document.getElementById("list").appendChild(title);
+    var row = document.createElement("div");
+    row.className = "row";
+    document.getElementById("list").appendChild(row);
+
+    var image = new Image();
+    image.src = "sheets/" + sheet.name + ".png";
+
+    Object.keys(sheet.animations).forEach(function (name) {
+        var anim = sheet.animations[name];
+        var box = document.createElement("div");
+        box.className = "anim";
+        var canvas = document.createElement("canvas");
+        canvas.width = sheet.size * SCALE;
+        canvas.height = sheet.size * SCALE;
+        box.appendChild(canvas);
+        box.appendChild(document.createTextNode(name + " (" + anim.count + " @ " + anim.fps + "fps)"));
+        row.appendChild(box);
+        players.push({ canvas: canvas, image: image, sheet: sheet, anim: anim });
+    });
+});
+
+document.getElementById("light").onchange = function () {
+    var colour = this.checked ? "#c9c4d6" : "#3a3648";
+    players.forEach(function (p) { p.canvas.style.background = colour; });
+};
+
+function tick(time) {
+    players.forEach(function (p) {
+        var ctx = p.canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, p.canvas.width, p.canvas.height);
+        // non-looping animations hold their last frame for a moment, then replay
+        var length = p.anim.count + (p.anim.loop ? 0 : 4);
+        var step = Math.floor(time / 1000 * p.anim.fps) % length;
+        var frame = p.anim.start + Math.min(step, p.anim.count - 1);
+        var s = p.sheet.size;
+        ctx.drawImage(p.image, frame * s, 0, s, s, 0, 0, s * SCALE, s * SCALE);
+    });
+    requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

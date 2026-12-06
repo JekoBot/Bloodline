@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Bloodline arena preview</title>
+<style>
+  body { background: #0b0b10; color: #d8d8e0; font-family: sans-serif; }
+  canvas { image-rendering: pixelated; border: 1px solid #333; }
+  label { margin-right: 16px; }
+</style>
+</head>
+<body>
+<h2>Bloodline arena (layers composited, flames and crystals animating)</h2>
+<p>
+  <label><input type="checkbox" id="showUnits" checked> placeholder units</label>
+  <label><input type="checkbox" id="showFront" checked> decor_front</label>
+  <label>zoom <select id="zoom"><option>1</option><option selected>2</option></select></label>
+</p>
+<canvas id="view" width="900" height="500"></canvas>
+<script>
+const names = ["background", "decor_front", "torch_flame", "crystal_glow"];
+const images = {};
+let loaded = 0;
+let torch = null;
+let crystal = null;
+
+for (const name of names) {
+    images[name] = new Image();
+    images[name].onload = function () { loaded++; };
+    images[name].src = name + ".png";
+}
+fetch("torch_flame.json").then(r => r.json()).then(j => { torch = j; });
+fetch("crystal_glow.json").then(r => r.json()).then(j => { crystal = j; });
+
+const canvas = document.getElementById("view");
+const ctx = canvas.getContext("2d");
+document.getElementById("zoom").onchange = function () {
+    canvas.style.width = (900 * this.value) + "px";
+};
+canvas.style.width = "1800px";
+
+function drawSheet(image, info, name, time) {
+    const anim = info.animations[name];
+    const frame = anim.start + Math.floor(time * anim.fps) % anim.count;
+    for (const p of info.positions) {
+        ctx.drawImage(image, frame * info.frameWidth, 0, info.frameWidth, info.frameHeight,
+                      p.x, p.y, info.frameWidth, info.frameHeight);
+    }
+}
+
+function drawUnits() {
+    const colors = ["#4f7cff", "#ff8a3d", "#3ddc84", "#f2d544"];
+    for (let i = 0; i < 4; i++) {
+        const y = 30 + 470 * (i + 1) / 5;
+        ctx.beginPath();
+        ctx.arc(110, y, 14, 0, Math.PI * 2);
+        ctx.fillStyle = colors[i];
+        ctx.fill();
+    }
+    ctx.fillStyle = "#b23a48";
+    ctx.fillRect(750 - 32, 265 - 32, 64, 64);
+    ctx.fillStyle = "#ff6b6b";
+    for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.arc(650 - i * 70, 265 - i * 12, 5, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+function loop(now) {
+    ctx.imageSmoothingEnabled = false;
+    if (loaded === names.length && torch && crystal) {
+        const time = now / 1000;
+        ctx.drawImage(images.background, 0, 0);
+        drawSheet(images.crystal_glow, crystal, "pulse", time);
+        drawSheet(images.torch_flame, torch, "burn", time);
+        if (document.getElementById("showUnits").checked) { drawUnits(); }
+        if (document.getElementById("showFront").checked) { ctx.drawImage(images.decor_front, 0, 0); }
+    }
+    requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "frameWidth": 24,
+  "frameHeight": 28,
+  "animations": {
+    "pulse": {
+      "start": 0,
+      "count": 6,
+      "fps": 6
+    }
+  },
+  "placement": "x, y = top-left corner where each frame is drawn on the 900x500 canvas",
+  "positions": [
+    {
+      "x": 24,
+      "y": 470
+    },
+    {
+      "x": 852,
+      "y": 470
+    },
+    {
+      "x": 438,
+      "y": 476
+    },
+    {
+      "x": 26,
+      "y": 28
+    },
+    {
+      "x": 850,
+      "y": 28
+    }
+  ]
+}

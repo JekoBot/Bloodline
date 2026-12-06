@@ -1,0 +1,654 @@
+{
+  "effects": [
+    {
+      "name": "warrior_slash",
+      "path": "assets/effects/warrior_slash.png",
+      "json": "assets/effects/warrior_slash.json",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "frames": 6,
+      "fps": 18,
+      "loop": false,
+      "anchor": {
+        "x": 10,
+        "y": 24
+      },
+      "purpose": "Warrior melee swipe. Anchor = sword hand; flip horizontally when facing left."
+    },
+    {
+      "name": "tank_bash",
+      "path": "assets/effects/tank_bash.png",
+      "json": "assets/effects/tank_bash.json",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "anchor": {
+        "x": 24,
+        "y": 24
+      },
+      "purpose": "Tank shield bash impact + taunt shout ring. Anchor = impact point."
+    },
+    {
+      "name": "archer_arrow",
+      "path": "assets/effects/archer_arrow.png",
+      "json": "assets/effects/archer_arrow.json",
+      "frameWidth": 16,
+      "frameHeight": 8,
+      "frames": 2,
+      "fps": 12,
+      "loop": true,
+      "anchor": {
+        "x": 8,
+        "y": 4
+      },
+      "purpose": "Archer arrow projectile, points right; rotate to velocity."
+    },
+    {
+      "name": "arrow_hit",
+      "path": "assets/effects/arrow_hit.png",
+      "json": "assets/effects/arrow_hit.json",
+      "frameWidth": 24,
+      "frameHeight": 24,
+      "frames": 4,
+      "fps": 16,
+      "loop": false,
+      "anchor": {
+        "x": 12,
+        "y": 12
+      },
+      "purpose": "Arrow impact spark on the boss."
+    },
+    {
+      "name": "healer_cast",
+      "path": "assets/effects/healer_cast.png",
+      "json": "assets/effects/healer_cast.json",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 4,
+      "fps": 8,
+      "loop": true,
+      "anchor": {
+        "x": 16,
+        "y": 16
+      },
+      "purpose": "Healer staff glow while casting. Anchor = staff tip."
+    },
+    {
+      "name": "heal_orb",
+      "path": "assets/effects/heal_orb.png",
+      "json": "assets/effects/heal_orb.json",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 4,
+      "fps": 10,
+      "loop": true,
+      "anchor": {
+        "x": 8,
+        "y": 8
+      },
+      "purpose": "Heal projectile from healer to ally."
+    },
+    {
+      "name": "heal_land",
+      "path": "assets/effects/heal_land.png",
+      "json": "assets/effects/heal_land.json",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "anchor": {
+        "x": 16,
+        "y": 24
+      },
+      "purpose": "Heal received: rising plus signs and sparkles. Anchor = ally centre-bottom."
+    },
+    {
+      "name": "hit_spark",
+      "path": "assets/effects/hit_spark.png",
+      "json": "assets/effects/hit_spark.json",
+      "frameWidth": 24,
+      "frameHeight": 24,
+      "frames": 4,
+      "fps": 20,
+      "loop": false,
+      "anchor": {
+        "x": 12,
+        "y": 12
+      },
+      "purpose": "Generic hit spark (melee hits, contact damage)."
+    },
+    {
+      "name": "death_poof",
+      "path": "assets/effects/death_poof.png",
+      "json": "assets/effects/death_poof.json",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 6,
+      "fps": 12,
+      "loop": false,
+      "anchor": {
+        "x": 16,
+        "y": 18
+      },
+      "purpose": "Party member (or boss) death: smoke puff and soul wisp."
+    },
+    {
+      "name": "aura_thickHide",
+      "path": "assets/effects/aura_thickHide.png",
+      "json": "assets/effects/aura_thickHide.json",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "anchor": {
+        "x": 24,
+        "y": 24
+      },
+      "purpose": "Thick Hide (hp) activation aura at fight start: red shield shell."
+    },
+    {
+      "name": "icon_thickHide",
+      "path": "assets/effects/icons/thickHide.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Thick Hide ability icon (hp)."
+    },
+    {
+      "name": "aura_fury",
+      "path": "assets/effects/aura_fury.png",
+      "json": "assets/effects/aura_fury.json",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "anchor": {
+        "x": 24,
+        "y": 24
+      },
+      "purpose": "Fury (power) activation aura at fight start: orange flames."
+    },
+    {
+      "name": "icon_fury",
+      "path": "assets/effects/icons/fury.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Fury ability icon (power)."
+    },
+    {
+      "name": "aura_quickFeet",
+      "path": "assets/effects/aura_quickFeet.png",
+      "json": "assets/effects/aura_quickFeet.json",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "anchor": {
+        "x": 24,
+        "y": 24
+      },
+      "purpose": "Quick Feet (speed) activation aura at fight start: cyan wind lines."
+    },
+    {
+      "name": "icon_quickFeet",
+      "path": "assets/effects/icons/quickFeet.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Quick Feet ability icon (speed)."
+    },
+    {
+      "name": "aura_longReach",
+      "path": "assets/effects/aura_longReach.png",
+      "json": "assets/effects/aura_longReach.json",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "anchor": {
+        "x": 24,
+        "y": 24
+      },
+      "purpose": "Long Reach (range) activation aura at fight start: purple target reticle."
+    },
+    {
+      "name": "icon_longReach",
+      "path": "assets/effects/icons/longReach.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Long Reach ability icon (range)."
+    },
+    {
+      "name": "boss_bolt",
+      "path": "assets/effects/boss_bolt.png",
+      "json": "assets/effects/boss_bolt.json",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 4,
+      "fps": 12,
+      "loop": true,
+      "anchor": {
+        "x": 8,
+        "y": 8
+      },
+      "purpose": "Boss projectile (round, no rotation needed)."
+    },
+    {
+      "name": "boss_bolt_hit",
+      "path": "assets/effects/boss_bolt_hit.png",
+      "json": "assets/effects/boss_bolt_hit.json",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 4,
+      "fps": 16,
+      "loop": false,
+      "anchor": {
+        "x": 16,
+        "y": 16
+      },
+      "purpose": "Boss projectile impact on a party member."
+    },
+    {
+      "name": "shockwave_telegraph",
+      "path": "assets/effects/shockwave_telegraph.png",
+      "json": "assets/effects/shockwave_telegraph.json",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frames": 6,
+      "fps": 10,
+      "loop": false,
+      "anchor": {
+        "x": 64,
+        "y": 64
+      },
+      "purpose": "Boss shockwave warning circle, 0.6s. Scale the frame to (2*aoeSize)/124 (circle radius is 62px)."
+    },
+    {
+      "name": "shockwave_blast",
+      "path": "assets/effects/shockwave_blast.png",
+      "json": "assets/effects/shockwave_blast.json",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frames": 6,
+      "fps": 20,
+      "loop": false,
+      "anchor": {
+        "x": 64,
+        "y": 64
+      },
+      "purpose": "Boss shockwave explosion, 0.3s. Same scale rule as shockwave_telegraph."
+    },
+    {
+      "name": "boss_pattern_switch",
+      "path": "assets/effects/boss_pattern_switch.png",
+      "json": "assets/effects/boss_pattern_switch.json",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "frames": 5,
+      "fps": 12,
+      "loop": false,
+      "anchor": {
+        "x": 48,
+        "y": 48
+      },
+      "purpose": "Rune burst over the boss when its attack pattern changes."
+    },
+    {
+      "name": "meteor_fall",
+      "path": "assets/effects/meteor_fall.png",
+      "json": "assets/effects/meteor_fall.json",
+      "frameWidth": 64,
+      "frameHeight": 96,
+      "frames": 6,
+      "fps": 15,
+      "loop": false,
+      "anchor": {
+        "x": 32,
+        "y": 88
+      },
+      "purpose": "Meteor dropping onto its circle (0.4s). Play it 0.4s before the Meteor telegraph resolves."
+    },
+    {
+      "name": "meteor_impact",
+      "path": "assets/effects/meteor_impact.png",
+      "json": "assets/effects/meteor_impact.json",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frames": 7,
+      "fps": 18,
+      "loop": false,
+      "anchor": {
+        "x": 64,
+        "y": 64
+      },
+      "purpose": "Meteor landing: crater, rocks and dust. Scale like shockwave_blast (radius 62px)."
+    },
+    {
+      "name": "slam_impact",
+      "path": "assets/effects/slam_impact.png",
+      "json": "assets/effects/slam_impact.json",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "anchor": {
+        "x": 64,
+        "y": 64
+      },
+      "purpose": "Slam: glowing ground cracks and a dust ring. Scale like shockwave_blast (radius 62px)."
+    },
+    {
+      "name": "quake_wave",
+      "path": "assets/effects/quake_wave.png",
+      "json": "assets/effects/quake_wave.json",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frames": 8,
+      "fps": 16,
+      "loop": false,
+      "anchor": {
+        "x": 64,
+        "y": 64
+      },
+      "purpose": "Quake: two rolling rings of broken ground. Scale like shockwave_blast (radius 62px)."
+    },
+    {
+      "name": "dust_puff",
+      "path": "assets/effects/dust_puff.png",
+      "json": "assets/effects/dust_puff.json",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 5,
+      "fps": 14,
+      "loop": false,
+      "anchor": {
+        "x": 16,
+        "y": 20
+      },
+      "purpose": "Dust puff behind the boss when it Charges or Retreats."
+    },
+    {
+      "name": "blink_flash",
+      "path": "assets/effects/blink_flash.png",
+      "json": "assets/effects/blink_flash.json",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "anchor": {
+        "x": 32,
+        "y": 36
+      },
+      "purpose": "Blink: violet implosion (frames 0-2) then burst (frames 3-5). Play at the old and the new spot."
+    },
+    {
+      "name": "lance_flare",
+      "path": "assets/effects/lance_flare.png",
+      "json": "assets/effects/lance_flare.json",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "frames": 5,
+      "fps": 18,
+      "loop": false,
+      "anchor": {
+        "x": 24,
+        "y": 24
+      },
+      "purpose": "Lance: flare at the boss and at the far end of the beam."
+    },
+    {
+      "name": "siphon_drain",
+      "path": "assets/effects/siphon_drain.png",
+      "json": "assets/effects/siphon_drain.json",
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": 6,
+      "fps": 12,
+      "loop": false,
+      "anchor": {
+        "x": 16,
+        "y": 40
+      },
+      "purpose": "Siphon: blood wisps rising out of the drained unit."
+    },
+    {
+      "name": "seeker_orb",
+      "path": "assets/effects/seeker_orb.png",
+      "json": "assets/effects/seeker_orb.json",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 4,
+      "fps": 10,
+      "loop": true,
+      "anchor": {
+        "x": 8,
+        "y": 8
+      },
+      "purpose": "Seekers: slow violet homing orb (loops)."
+    },
+    {
+      "name": "barrier_up",
+      "path": "assets/effects/barrier_up.png",
+      "json": "assets/effects/barrier_up.json",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "frames": 6,
+      "fps": 14,
+      "loop": false,
+      "anchor": {
+        "x": 48,
+        "y": 48
+      },
+      "purpose": "Barrier: hex shield snapping on around the boss."
+    },
+    {
+      "name": "sweep_claws",
+      "path": "assets/effects/sweep_claws.png",
+      "json": "assets/effects/sweep_claws.json",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 5,
+      "fps": 20,
+      "loop": false,
+      "anchor": {
+        "x": 20,
+        "y": 32
+      },
+      "purpose": "Sweep: three claw marks, pointing right (rotate to the swing angle)."
+    },
+    {
+      "name": "stagger_stars",
+      "path": "assets/effects/stagger_stars.png",
+      "json": "assets/effects/stagger_stars.json",
+      "frameWidth": 40,
+      "frameHeight": 20,
+      "frames": 6,
+      "fps": 10,
+      "loop": true,
+      "anchor": {
+        "x": 20,
+        "y": 10
+      },
+      "purpose": "Stagger: stars circling the boss's head (loops)."
+    },
+    {
+      "name": "icon_boss_thick",
+      "path": "assets/effects/icons/boss_thick.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Boss trait icon: thick."
+    },
+    {
+      "name": "icon_boss_rend",
+      "path": "assets/effects/icons/boss_rend.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Boss trait icon: rend."
+    },
+    {
+      "name": "icon_boss_hex",
+      "path": "assets/effects/icons/boss_hex.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Boss trait icon: hex."
+    },
+    {
+      "name": "icon_boss_blood",
+      "path": "assets/effects/icons/boss_blood.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Boss trait icon: blood."
+    },
+    {
+      "name": "icon_boss_thorns",
+      "path": "assets/effects/icons/boss_thorns.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Boss trait icon: thorns."
+    },
+    {
+      "name": "icon_boss_overclock",
+      "path": "assets/effects/icons/boss_overclock.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Boss trait icon: overclock."
+    },
+    {
+      "name": "icon_gene_iron",
+      "path": "assets/effects/icons/gene_iron.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Gene trait icon: iron."
+    },
+    {
+      "name": "icon_gene_zerk",
+      "path": "assets/effects/icons/gene_zerk.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Gene trait icon: zerk."
+    },
+    {
+      "name": "icon_gene_reflex",
+      "path": "assets/effects/icons/gene_reflex.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Gene trait icon: reflex."
+    },
+    {
+      "name": "icon_gene_regen",
+      "path": "assets/effects/icons/gene_regen.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Gene trait icon: regen."
+    },
+    {
+      "name": "icon_gene_pred",
+      "path": "assets/effects/icons/gene_pred.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Gene trait icon: pred."
+    },
+    {
+      "name": "icon_gene_resil",
+      "path": "assets/effects/icons/gene_resil.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Gene trait icon: resil."
+    },
+    {
+      "name": "icon_skill_taunt",
+      "path": "assets/effects/icons/skill_taunt.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Class skill icon: taunt."
+    },
+    {
+      "name": "icon_skill_bulwark",
+      "path": "assets/effects/icons/skill_bulwark.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Class skill icon: bulwark."
+    },
+    {
+      "name": "icon_skill_strike",
+      "path": "assets/effects/icons/skill_strike.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Class skill icon: strike."
+    },
+    {
+      "name": "icon_skill_lifesteal",
+      "path": "assets/effects/icons/skill_lifesteal.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Class skill icon: lifesteal."
+    },
+    {
+      "name": "icon_skill_poison",
+      "path": "assets/effects/icons/skill_poison.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Class skill icon: poison."
+    },
+    {
+      "name": "icon_skill_sidestep",
+      "path": "assets/effects/icons/skill_sidestep.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Class skill icon: sidestep."
+    },
+    {
+      "name": "icon_skill_revive",
+      "path": "assets/effects/icons/skill_revive.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Class skill icon: revive."
+    },
+    {
+      "name": "icon_skill_aura",
+      "path": "assets/effects/icons/skill_aura.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Class skill icon: aura."
+    },
+    {
+      "name": "icon_skill_tumble",
+      "path": "assets/effects/icons/skill_tumble.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "purpose": "Class skill icon: tumble."
+    }
+  ]
+}
