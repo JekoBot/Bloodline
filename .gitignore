@@ -1,0 +1,22 @@
+# Bloodline - files git should not track
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Python caches from the tools/ scripts
+__pycache__/
+*.pyc
+
+# Local Claude settings (keep .claude/agents, which is shared)
+.claude/settings.local.json
+
+# Zips and test output
+*.zip
+contact*.png
