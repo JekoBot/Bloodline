@@ -116,6 +116,8 @@ class Frame:
             self.body.putpixel((int(x), int(y)), colour)
 
     def rect(self, x0, y0, x1, y1, colour):
+        if x1 < x0 or y1 < y0:
+            return      # nothing to draw (e.g. legs fully folded in a kneel)
         self.draw.rectangle([x0, y0, x1, y1], fill=colour)
 
     def ellipse(self, x0, y0, x1, y1, colour):
@@ -235,25 +237,84 @@ def finish(frame):
 
 # ---------------------------------------------------------------------------
 # Shared animation builders for party members
+#
+# Every animation is a list of frames. timed(frames, durations) also gives each
+# frame its own length in seconds, so an impact frame can be held longer than
+# the wind-up around it. save_character writes those as "durations" in the json.
 # ---------------------------------------------------------------------------
 
 GROUND = 29  # bottom row of the feet in a 32x32 party frame
 
 
-def hurt_frames(draw_function, palette, base_pose):
-    """2 frames: white flash with a 1px recoil, then red tint with a 2px recoil.
-    Party members face right, so recoil moves them left."""
+class TimedFrames(list):
+    """A list of frames that also remembers how long each frame is shown."""
+    durations = None
+
+
+def timed(frames, durations):
+    result = TimedFrames(frames)
+    result.durations = list(durations)
+    return result
+
+
+def squash_body(body, scale_x, scale_y):
+    """Squash and stretch: resize the body around the middle of the feet, keeping
+    the feet on the ground. scale_y < 1 squashes (landing), > 1 stretches (jump)."""
+    box = body.getbbox()
+    if box is None or (scale_x == 1 and scale_y == 1):
+        return body
+    part = body.crop(box)
+    new_w = max(1, int(round(part.size[0] * scale_x)))
+    new_h = max(1, int(round(part.size[1] * scale_y)))
+    part = part.resize((new_w, new_h), Image.NEAREST)
+    result = Image.new("RGBA", body.size, (0, 0, 0, 0))
+    centre_x = (box[0] + box[2]) // 2
+    result.paste(part, (centre_x - new_w // 2, box[3] - new_h), part)
+    return result
+
+
+def finish_pose(frame, squash=(1, 1), lift=0):
+    """finish() with optional squash/stretch and a whole-sprite lift (for jumps)."""
+    body = squash_body(frame.body, squash[0], squash[1])
+    image = add_outline(body)
+    image.alpha_composite(frame.fx)
+    if lift:
+        image = shift(image, 0, -lift)
+    return image
+
+
+def pose_frames(draw_function, pal, poses, fx=None):
+    """Draw one frame per pose. A pose may carry "squash": (sx, sy) and "lift": px.
+    fx(frame, index, pose) can add sparks and glows on the fx layer."""
     frames = []
-    for ramp, back in [(FLASH_RAMP, -1), (RED_RAMP, -2)]:
+    for index, pose in enumerate(poses):
         frame = Frame(32)
-        draw_function(frame, palette, base_pose)
-        body = ramp_recolour(shift(frame.body, back, 0), ramp)
-        frames.append(add_outline(body))
+        draw_function(frame, pal, pose)
+        if fx is not None:
+            fx(frame, index, pose)
+        frames.append(finish_pose(frame, pose.get("squash", (1, 1)), pose.get("lift", 0)))
     return frames
 
 
+def hurt_frames(draw_function, palette, base_pose):
+    """3 frames: white flash with a 1px recoil, red with a 2px recoil, then
+    half-red while settling back. Party members face right, so recoil is left."""
+    frames = []
+    for ramp, back, amount in [(FLASH_RAMP, -1, 1.0), (RED_RAMP, -2, 1.0), (RED_RAMP, -1, 0.45)]:
+        frame = Frame(32)
+        draw_function(frame, palette, dict(base_pose, lean=base_pose.get("lean", 0) - 1, up=1))
+        moved = shift(frame.body, back, 0)
+        if amount >= 1.0:
+            body = ramp_recolour(moved, ramp)
+        else:
+            body = tint(moved, ramp[1], amount)
+        frames.append(add_outline(body))
+    return timed(frames, [0.05, 0.08, 0.1])
+
+
 def lay_down(body, angle, ground):
-    """Rotate a body layer (positive = falls backward), then sit it on the ground, centred."""
+    """Rotate a body layer (positive = falls backward, negative = forward),
+    then sit it on the ground, centred."""
     turned = body.rotate(angle, resample=Image.NEAREST, center=(16, 20), expand=False)
     box = turned.getbbox()
     if box is None:
@@ -275,43 +336,142 @@ def fade(image, alpha_scale):
     return result
 
 
-def death_frames(draw_function, palette, base_pose):
-    """4 frames: stagger back, drop to a knee, fall flat, fade out.
-    The rotation happens before the outline so the outline stays 1px and clean."""
+def death_sequence(draw_function, pal, steps, ground_item=None):
+    """Role-specific collapse. Each step is (pose, angle, tint_amount, fx).
+    angle 0 = drawn standing/kneeling as posed, otherwise the body is rotated and
+    laid on the ground (rotation before outline keeps the outline clean).
+    ground_item(frame) draws the dropped weapon lying on the floor in later frames.
+    Every frame stays solid: the battle already dims a dead unit."""
     frames = []
-    steps = [
-        # (angle, sink, tint amount, alpha)
-        (12, 0, 0.30, 1.0),
-        (40, 2, 0.20, 1.0),
-        (90, 0, 0.15, 1.0),
-        (90, 0, 0.35, 0.45),
-    ]
-    for angle, sink, tint_amount, alpha in steps:
+    for pose, angle, tint_amount, fx in steps:
         frame = Frame(32)
-        draw_function(frame, palette, dict(base_pose, dead=True))
-        body = lay_down(frame.body, angle, GROUND + sink if sink == 0 else GROUND)
-        image = add_outline(body)
-        if alpha < 1.0:
-            image = fade(image, alpha)
+        draw_function(frame, pal, dict(pose, dead=True))
+        body = frame.body
+        if angle != 0:
+            body = lay_down(body, angle, GROUND)
+        if tint_amount > 0:
+            body = tint(body, RED_RAMP[0], tint_amount * 0.55)
+        floor = Frame(32)
+        if ground_item is not None and pose.get("dropped"):
+            ground_item(floor)
+        floor.body.alpha_composite(body)
+        image = add_outline(floor.body)
+        if fx is not None:
+            fx_frame = Frame(32)
+            fx(fx_frame)
+            image.alpha_composite(fx_frame.fx)
         frames.append(image)
     return frames
+
+
+def dust_puff(frame, spread, colour=None):
+    """Little dust clouds at the feet (landing, stomping)."""
+    if colour is None:
+        colour = CLOTH_DARK
+    for x in (15 - spread, 16 + spread):
+        frame.fx_px(x, GROUND, colour)
+        frame.fx_px(x + (1 if x > 16 else -1), GROUND - 1, colour)
+    if spread > 3:
+        frame.fx_px(15 - spread - 2, GROUND - 2, CLOTH)
+        frame.fx_px(16 + spread + 2, GROUND - 2, CLOTH)
+
+
+def flash_star(frame, x, y, size):
+    """A 4-point white impact star (crits, big hits)."""
+    frame.fx_px(x, y, WHITE)
+    for d in range(1, size + 1):
+        colour = WHITE if d < size else hex_rgb("#ffe8a8")
+        frame.fx_px(x + d, y, colour)
+        frame.fx_px(x - d, y, colour)
+        frame.fx_px(x, y + d, colour)
+        frame.fx_px(x, y - d, colour)
+    frame.fx_px(x + 1, y + 1, hex_rgb("#ffe8a8"))
+    frame.fx_px(x - 1, y - 1, hex_rgb("#ffe8a8"))
+
+
+# Walking: (front foot x, front foot lift, back foot x, back foot lift, body bob)
+WALK_STEPS = [
+    (2, 0, -2, 0, 0),     # contact: legs apart
+    (1, 0, -1, 1, 1),     # down: weight on the front foot
+    (0, 0, 0, 2, 0),      # passing: back foot swings through
+    (-2, 0, 2, 0, 0),     # contact, other leg in front
+    (-1, 1, 1, 0, 1),
+    (0, 2, 0, 0, 0),
+]
+BACKSTEP = [
+    (-1, 0, 1, 0, 0),
+    (-2, 1, 0, 0, 1),
+    (1, 0, -1, 0, 0),
+    (0, 0, -2, 1, 1),
+]
+
+
+def walk_poses(base, flutter_key=None):
+    poses = []
+    for index, (fx_, fl, bx, bl, bob) in enumerate(WALK_STEPS):
+        pose = dict(base, step=(fx_, fl, bx, bl), up=base.get("up", 0) + bob, lean=base.get("lean", 0) + 1)
+        if flutter_key:
+            pose[flutter_key] = index % 3
+        poses.append(pose)
+    return poses
+
+
+def backstep_poses(base, flutter_key=None):
+    poses = []
+    for index, (fx_, fl, bx, bl, bob) in enumerate(BACKSTEP):
+        pose = dict(base, step=(fx_, fl, bx, bl), up=base.get("up", 0) + bob, lean=base.get("lean", 0) - 1)
+        if flutter_key:
+            pose[flutter_key] = 2 - index % 3
+        poses.append(pose)
+    return poses
+
+
+def spawn_frames(draw_function, pal, base, flutter_key=None):
+    """Drop in from above: stretched in the air, squash on landing with dust, settle."""
+    steps = [
+        # lift, squash (x, y), crouch, dust
+        (10, (0.9, 1.15), 0, 0),
+        (5, (0.92, 1.12), 0, 0),
+        (0, (1.2, 0.78), 3, 4),
+        (0, (1.08, 0.9), 2, 6),
+        (1, (0.97, 1.05), 0, 0),
+        (0, (1, 1), 0, 0),
+    ]
+    frames = []
+    for index, (lift, squash, crouch, dust) in enumerate(steps):
+        pose = dict(base, up=base.get("up", 0) + crouch, squash=squash, lift=lift)
+        if flutter_key:
+            pose[flutter_key] = 2 if lift else index % 3
+        frame = Frame(32)
+        draw_function(frame, pal, pose)
+        if dust:
+            dust_puff(frame, dust)
+        image = finish_pose(frame, squash, lift)
+        if index == 0:
+            image = fade(image, 0.75)
+        frames.append(image)
+    return timed(frames, [0.06, 0.05, 0.1, 0.08, 0.08, 0.12])
+
+
+def legs_with_step(pose):
+    """(front x shift, front lift, back x shift, back lift, kneel) from a pose."""
+    front_x, front_lift, back_x, back_lift = pose.get("step", (0, 0, 0, 0))
+    return front_x, front_lift, back_x, back_lift, pose.get("kneel", 0)
+
+
+IDLE_TIMES = [0.24, 0.14, 0.18, 0.24, 0.14, 0.18]
 
 
 # ---------------------------------------------------------------------------
 # TANK  (ai "tank"): broad armoured knight with a tower shield and a mace
 # pose keys: up (upper body y offset), lean (upper body x offset),
-#            shield_x / shield_y (extra shield offset), mace (handle angle in degrees)
+#            shield_x / shield_y (extra shield offset), mace (handle angle in degrees),
+#            mace_front + mace_hand (x, y): swing the mace in front of the body,
+#            step / kneel (legs), plume (0-2 flutter), no_mace / no_shield (dropped)
 # ---------------------------------------------------------------------------
 
-def draw_tank(frame, pal, pose):
-    u = pose.get("lean", 0)
-    v = pose.get("up", 0)
-    sx = u + pose.get("shield_x", 0)
-    sy = v + pose.get("shield_y", 0)
-    mace_angle = math.radians(pose.get("mace", 105))
-
-    # mace held in the back hand (drawn first so the body covers the grip)
-    hand_x, hand_y = 9 + u, 20 + v
+def draw_mace(frame, hand_x, hand_y, angle_degrees):
+    mace_angle = math.radians(angle_degrees)
     head_x = round(hand_x + math.cos(mace_angle) * 11)
     head_y = round(hand_y - math.sin(mace_angle) * 11)
     frame.line(hand_x, hand_y, head_x, head_y, LEATHER)
@@ -320,14 +480,36 @@ def draw_tank(frame, pal, pose):
     frame.px(head_x, head_y - 3, METAL_DARK)                  # flanges sticking out of the mace head
     frame.px(head_x - 3, head_y, METAL_DARK)
     frame.px(head_x + 3, head_y, METAL_DARK)
+    return head_x, head_y
 
-    # legs: armoured greaves, fixed to the ground
-    frame.rect(10, 24, 13, GROUND, METAL_DARK)
-    frame.rect(16, 24, 19, GROUND, METAL_DARK)
-    frame.rect(10, 24, 11, GROUND - 2, METAL)
-    frame.rect(16, 24, 17, GROUND - 2, METAL)
-    frame.rect(9, GROUND - 1, 13, GROUND, pal["dark"])      # back boot
-    frame.rect(16, GROUND - 1, 20, GROUND, pal["dark"])     # front boot
+
+def draw_tank(frame, pal, pose):
+    kneel = pose.get("kneel", 0)
+    u = pose.get("lean", 0)
+    v = pose.get("up", 0) + kneel
+    sx = u + pose.get("shield_x", 0)
+    sy = v + pose.get("shield_y", 0)
+    front_x, front_lift, back_x, back_lift, _ = legs_with_step(pose)
+
+    # mace held in the back hand (drawn first so the body covers the grip)
+    if not pose.get("no_mace") and not pose.get("mace_front"):
+        draw_mace(frame, 9 + u, 20 + v, pose.get("mace", 105))
+
+    # plume on the helmet, fluttering behind (secondary motion)
+    plume = pose.get("plume", 0)
+    frame.rect(8 + u, 3 + v, 10 + u, 4 + v, pal["main"])
+    frame.px(7 + u, 4 + v + (plume == 1), pal["main"])
+    frame.px(6 + u, 4 + v + plume, pal["dark"])
+    frame.px(7 + u, 5 + v + (plume == 2), pal["dark"])
+
+    # legs: armoured greaves; a step moves a foot, a kneel shortens the legs
+    top = 24 + kneel
+    frame.rect(10 + back_x, top, 13 + back_x, GROUND - back_lift, METAL_DARK)
+    frame.rect(16 + front_x, top, 19 + front_x, GROUND - front_lift, METAL_DARK)
+    frame.rect(10 + back_x, top, 11 + back_x, GROUND - 2 - back_lift, METAL)
+    frame.rect(16 + front_x, top, 17 + front_x, GROUND - 2 - front_lift, METAL)
+    frame.rect(9 + back_x, GROUND - 1 - back_lift, 13 + back_x, GROUND - back_lift, pal["dark"])      # back boot
+    frame.rect(16 + front_x, GROUND - 1 - front_lift, 20 + front_x, GROUND - front_lift, pal["dark"])  # front boot
 
     # torso: big breastplate in the role colour
     frame.rect(9 + u, 14 + v, 20 + u, 24 + v, pal["main"])
@@ -353,53 +535,176 @@ def draw_tank(frame, pal, pose):
     frame.px(12 + u, 2 + v, pal["light"])
 
     # tower shield in front: metal rim, role colour face, light chevron emblem
-    frame.rect(19 + sx, 11 + sy, 27 + sx, 26 + sy, METAL_DARK)
-    frame.rect(20 + sx, 12 + sy, 26 + sx, 25 + sy, pal["main"])
-    frame.rect(20 + sx, 12 + sy, 21 + sx, 25 + sy, pal["light"])
-    frame.rect(25 + sx, 13 + sy, 26 + sx, 25 + sy, pal["dark"])
-    for i in range(3):                                         # chevron emblem
-        frame.px(21 + i + sx, 16 + i + sy, METAL)
-        frame.px(25 - i + sx, 16 + i + sy, METAL)
-        frame.px(21 + i + sx, 17 + i + sy, METAL)
-        frame.px(25 - i + sx, 17 + i + sy, METAL)
-    frame.px(23 + sx, 19 + sy, METAL)
-    frame.px(23 + sx, 20 + sy, METAL)
-    frame.px(19 + sx, 11 + sy, METAL)                          # rim shine
+    if not pose.get("no_shield"):
+        frame.rect(19 + sx, 11 + sy, 27 + sx, 26 + sy, METAL_DARK)
+        frame.rect(20 + sx, 12 + sy, 26 + sx, 25 + sy, pal["main"])
+        frame.rect(20 + sx, 12 + sy, 21 + sx, 25 + sy, pal["light"])
+        frame.rect(25 + sx, 13 + sy, 26 + sx, 25 + sy, pal["dark"])
+        for i in range(3):                                         # chevron emblem
+            frame.px(21 + i + sx, 16 + i + sy, METAL)
+            frame.px(25 - i + sx, 16 + i + sy, METAL)
+            frame.px(21 + i + sx, 17 + i + sy, METAL)
+            frame.px(25 - i + sx, 17 + i + sy, METAL)
+        frame.px(23 + sx, 19 + sy, METAL)
+        frame.px(23 + sx, 20 + sy, METAL)
+        frame.px(19 + sx, 11 + sy, METAL)                          # rim shine
+
+    # mace swung in front of the body (big overhead smash)
+    if not pose.get("no_mace") and pose.get("mace_front"):
+        hand_x, hand_y = pose.get("mace_hand", (20, 16))
+        draw_mace(frame, hand_x + u, hand_y + v, pose.get("mace", 105))
+        frame.rect(hand_x + u - 1, hand_y + v - 1, hand_x + u, hand_y + v, METAL_DARK)   # gauntlet
+
+
+def tank_shield_sparks(frame, x, y_top, y_bottom, bright):
+    for y in range(y_top, y_bottom + 1, 3):
+        frame.fx_px(x, y, WHITE if bright else METAL)
+        frame.fx_px(x + 1, y + 1, hex_rgb("#ffe8a8"))
+    frame.fx_px(x + 2, (y_top + y_bottom) // 2, WHITE)
 
 
 def tank_animations(pal):
-    idle = []
-    for up in [0, 0, 1, 1]:
-        frame = Frame(32)
-        draw_tank(frame, pal, {"up": up})
-        idle.append(finish(frame))
+    idle_poses = []
+    for index, up in enumerate([0, 0, 1, 1, 1, 0]):
+        idle_poses.append({"up": up, "plume": index % 3, "shield_y": 1 if up and index == 3 else 0})
+    idle = timed(pose_frames(draw_tank, pal, idle_poses), IDLE_TIMES)
 
-    attack = []
+    move = timed(pose_frames(draw_tank, pal, walk_poses({}, "plume")), [0.1] * 6)
+    back = timed(pose_frames(draw_tank, pal, backstep_poses({"shield_x": 1}, "plume")), [0.11] * 4)
+
+    # Shield bash: coil back, slam the shield forward (held), follow through, settle
     attack_poses = [
-        {"lean": -1, "shield_x": -2, "mace": 75},            # wind-up: shield pulled in, mace raised
-        {"lean": 1, "shield_x": 2, "mace": 130},             # strike: shield bash forward
-        {"lean": 1, "shield_x": 1, "up": 1, "mace": 125},    # follow-through
-        {"lean": 0, "shield_x": 0, "up": 1, "mace": 110},    # recover
+        {"lean": -2, "up": 1, "shield_x": -3, "mace": 95, "plume": 0},
+        {"lean": -2, "up": 2, "shield_x": -2, "mace": 90, "plume": 1, "squash": (1.05, 0.95)},
+        {"lean": 2, "up": 0, "shield_x": 3, "mace": 125, "plume": 2, "squash": (1.08, 0.97)},
+        {"lean": 2, "up": 0, "shield_x": 2, "mace": 125, "plume": 2},
+        {"lean": 1, "up": 1, "shield_x": 1, "mace": 115, "plume": 1},
+        {"lean": 0, "up": 0, "shield_x": 0, "mace": 105, "plume": 0},
     ]
-    for pose in attack_poses:
-        frame = Frame(32)
-        draw_tank(frame, pal, pose)
-        if pose["shield_x"] == 2:                           # impact sparks at the shield edge
-            for x, y in [(30, 13), (30, 18), (30, 23), (31, 16), (31, 21)]:
-                frame.fx_px(x, y, WHITE)
-        attack.append(finish(frame))
+
+    def bash_fx(frame, index, pose):
+        if index == 2:
+            tank_shield_sparks(frame, 30, 12, 24, True)
+            dust_puff(frame, 5)
+        if index == 3:
+            tank_shield_sparks(frame, 30, 14, 22, False)
+
+    attack = timed(pose_frames(draw_tank, pal, attack_poses, bash_fx), [0.08, 0.07, 0.12, 0.08, 0.08, 0.1])
+
+    # Crit: overhead mace smash in front of the shield, white flash on impact
+    crit_poses = [
+        {"lean": -1, "up": 1, "mace": 150, "plume": 0},
+        {"lean": -2, "up": 2, "mace": 175, "plume": 1, "squash": (1.06, 0.94)},
+        {"lean": -1, "up": -1, "mace_front": True, "mace_hand": (16, 9), "mace": 80, "plume": 2,
+         "shield_x": -3, "squash": (0.95, 1.06)},
+        {"lean": 2, "up": 2, "mace_front": True, "mace_hand": (19, 12), "mace": -45, "plume": 2,
+         "shield_x": -4, "shield_y": 3, "squash": (1.08, 0.94)},
+        {"lean": 2, "up": 2, "mace_front": True, "mace_hand": (19, 13), "mace": -50, "plume": 1, "shield_x": -4, "shield_y": 3},
+        {"lean": 1, "up": 1, "mace_front": True, "mace_hand": (19, 13), "mace": -10, "plume": 0, "shield_x": -2},
+        {"lean": 1, "up": 1, "mace": 90, "plume": 1},
+        {"lean": 0, "up": 0, "mace": 105, "plume": 0},
+    ]
+
+    def smash_fx(frame, index, pose):
+        if index == 3:
+            flash_star(frame, 29, 23, 3)
+            dust_puff(frame, 7)
+            for x in range(23, 32, 2):
+                frame.fx_px(x, GROUND, hex_rgb("#ffe8a8"))
+        if index == 4:
+            dust_puff(frame, 9)
+
+    crit = pose_frames(draw_tank, pal, crit_poses, smash_fx)
+    crit[3] = flash_body(crit[3], 0.2)
+    crit = timed(crit, [0.08, 0.08, 0.05, 0.15, 0.09, 0.08, 0.08, 0.1])
+
+    # Block / brace: crouch behind the shield, take the hit (sparks), hold, push back
+    block_poses = [
+        {"up": 2, "shield_x": 1, "shield_y": -1, "plume": 0, "squash": (1.04, 0.96)},
+        {"lean": -1, "up": 2, "shield_x": 0, "shield_y": -1, "plume": 2},
+        {"lean": -1, "up": 2, "shield_x": 0, "shield_y": -1, "plume": 1},
+        {"lean": 0, "up": 1, "shield_x": 1, "plume": 0},
+        {"up": 0, "plume": 0},
+    ]
+
+    def block_fx(frame, index, pose):
+        if index == 1:
+            tank_shield_sparks(frame, 29, 11, 23, True)
+        if index == 2:
+            tank_shield_sparks(frame, 29, 13, 21, False)
+
+    block = timed(pose_frames(draw_tank, pal, block_poses, block_fx), [0.05, 0.1, 0.12, 0.08, 0.1])
+
+    # Victory: crouch, hop with the mace raised, land, hold
+    raised = {"mace_front": True, "mace_hand": (16, 13), "mace": 65}
+    victory_poses = [
+        {"up": 2, "mace": 110, "plume": 0, "squash": (1.06, 0.94)},
+        dict(raised, up=-1, plume=2, lift=3, squash=(0.95, 1.06), shield_y=-2),
+        dict(raised, up=-1, plume=1, lift=4, shield_y=-2),
+        dict(raised, up=2, plume=2, squash=(1.08, 0.92)),
+        dict(raised, up=0, plume=0, shield_y=-1),
+        dict(raised, up=0, plume=1, shield_y=-1),
+    ]
+
+    def victory_fx(frame, index, pose):
+        if index in (2, 4):
+            flash_star(frame, 22, 2, 1)
+        if index == 3:
+            dust_puff(frame, 5)
+
+    victory = timed(pose_frames(draw_tank, pal, victory_poses, victory_fx), [0.08, 0.07, 0.1, 0.08, 0.16, 0.4])
+
+    # Death: drops to one knee, plants the shield, mace falls, slumps forward onto the shield
+    def dropped_mace(floor):
+        floor.line(3, GROUND, 12, GROUND, LEATHER)
+        floor.ellipse(1, GROUND - 3, 5, GROUND, METAL_DARK)
+        floor.px(2, GROUND - 2, METAL)
+
+    def dropped_mace_and_shield(floor):
+        dropped_mace(floor)
+        floor.rect(19, GROUND - 2, 31, GROUND, METAL_DARK)       # shield lying flat
+        floor.rect(20, GROUND - 2, 30, GROUND - 1, pal["main"])
+        floor.rect(20, GROUND - 2, 30, GROUND - 2, pal["light"])
+
+    death_steps = [
+        ({"lean": -2, "up": 0, "mace": 120}, 0, 0.3, None),
+        ({"kneel": 3, "shield_y": 2, "mace": 140, "plume": 2}, 0, 0.2, None),
+        ({"kneel": 5, "shield_x": 1, "shield_y": 3, "no_mace": True, "dropped": True, "plume": 1}, 0, 0.15, None),
+        ({"kneel": 5, "lean": 2, "shield_x": 0, "shield_y": 3, "no_mace": True, "dropped": True}, 0, 0.15, None),
+        ({"kneel": 5, "lean": 2, "no_mace": True, "dropped": True}, -30, 0.2, None),
+    ]
+    death = death_sequence(draw_tank, pal, death_steps, dropped_mace)
+    # last two frames: the shield slides away flat and the knight falls face down beside it
+    late_steps = [
+        ({"kneel": 5, "lean": 1, "no_mace": True, "no_shield": True, "dropped": True}, -70, 0.25, None),
+        ({"kneel": 5, "no_mace": True, "no_shield": True, "dropped": True}, -90, 0.3, None),
+    ]
+    death += death_sequence(draw_tank, pal, late_steps, dropped_mace_and_shield)
+    death = timed(death, [0.08, 0.12, 0.12, 0.14, 0.08, 0.08, 0.5])
 
     return {
         "idle": idle,
+        "move": move,
+        "return": back,
         "attack": attack,
+        "crit": crit,
+        "block": block,
         "hurt": hurt_frames(draw_tank, pal, {}),
-        "death": death_frames(draw_tank, pal, {}),
+        "death": death,
+        "victory": victory,
+        "spawn": spawn_frames(draw_tank, pal, {}, "plume"),
     }
+
+
+def flash_body(image, amount):
+    """Blend a finished frame toward white (the crit impact flash)."""
+    return tint(image, WHITE, amount)
 
 
 # ---------------------------------------------------------------------------
 # WARRIOR  (ai "melee"): bare-headed fighter with a bandana and a long sword
-# pose keys: up, lean, hand (x, y), sword (angle in degrees, 90 = straight up)
+# pose keys: up, lean, hand (x, y), sword (angle in degrees, 90 = straight up),
+#            step / kneel, flutter (bandana tails 0-2), no_sword (dropped)
 # ---------------------------------------------------------------------------
 
 def draw_sword(frame, hand_x, hand_y, angle_degrees):
@@ -428,25 +733,30 @@ def draw_sword(frame, hand_x, hand_y, angle_degrees):
 
 
 def draw_warrior(frame, pal, pose):
+    kneel = pose.get("kneel", 0)
     u = pose.get("lean", 0)
-    v = pose.get("up", 0)
+    v = pose.get("up", 0) + kneel
     hand_x, hand_y = pose.get("hand", (21, 19))
     hand_x += u
     hand_y += v
+    front_x, front_lift, back_x, back_lift, _ = legs_with_step(pose)
+    flutter = pose.get("flutter", 0)
 
-    # bandana tails fluttering behind the head
+    # bandana tails fluttering behind the head (secondary motion)
     frame.rect(10 + u, 8 + v, 11 + u, 9 + v, pal["dark"])
-    frame.px(10 + u, 10 + v, pal["dark"])
-    frame.px(9 + u, 11 + v, pal["dark"])
+    frame.px(10 + u - (flutter == 2), 10 + v - (flutter == 2), pal["dark"])
+    frame.px(9 + u - (flutter >= 1), 11 + v - flutter, pal["dark"])
+    frame.px(8 + u - flutter, 11 + v - flutter, pal["main"])
 
     # back arm (bare skin)
     frame.rect(11 + u, 16 + v, 12 + u, 21 + v, SKIN_DARK)
 
     # legs: dark trousers and leather boots, wide stance
-    frame.rect(11, 23, 13, GROUND, pal["dark"])
-    frame.rect(17, 23, 19, GROUND, pal["dark"])
-    frame.rect(10, GROUND - 2, 13, GROUND, LEATHER_DARK)
-    frame.rect(17, GROUND - 2, 20, GROUND, LEATHER_DARK)
+    top = 23 + kneel
+    frame.rect(11 + back_x, top, 13 + back_x, GROUND - back_lift, pal["dark"])
+    frame.rect(17 + front_x, top, 19 + front_x, GROUND - front_lift, pal["dark"])
+    frame.rect(10 + back_x, GROUND - 2 - back_lift, 13 + back_x, GROUND - back_lift, LEATHER_DARK)
+    frame.rect(17 + front_x, GROUND - 2 - front_lift, 20 + front_x, GROUND - front_lift, LEATHER_DARK)
 
     # torso: tunic in the role colour with a leather belt
     frame.rect(12 + u, 15 + v, 19 + u, 24 + v, pal["main"])
@@ -465,72 +775,187 @@ def draw_warrior(frame, pal, pose):
     frame.rect(13 + u, 12 + v, 14 + u, 14 + v, SKIN_DARK)      # jaw shade at the back
     frame.rect(12 + u, 5 + v, 18 + u, 8 + v, HAIR)
     frame.rect(12 + u, 8 + v, 14 + u, 12 + v, HAIR)            # hair at the back of the head
-    frame.px(13 + u, 4 + v, HAIR)                             # spikes
+    frame.px(13 + u - (flutter == 1), 4 + v, HAIR)            # spikes (bounce a little)
     frame.px(15 + u, 4 + v, HAIR)
-    frame.px(17 + u, 4 + v, HAIR)
+    frame.px(17 + u, 4 + v - (flutter == 2), HAIR)
     frame.rect(12 + u, 8 + v, 19 + u, 8 + v, pal["main"])      # bandana band
     frame.px(17 + u, 10 + v, OUTLINE)                         # eye
     frame.px(19 + u, 13 + v, SKIN_DARK)                       # mouth corner
 
     # sword, then the front arm on top so the hand grips it
-    draw_sword(frame, hand_x, hand_y, pose.get("sword", 70))
+    if not pose.get("no_sword"):
+        draw_sword(frame, hand_x, hand_y, pose.get("sword", 70))
     for x, y in line_points(18 + u, 16 + v, hand_x, hand_y):
         frame.px(x, y, SKIN)
         frame.px(x, y + 1, SKIN_DARK)
     frame.px(hand_x, hand_y, SKIN)
 
 
-def warrior_animations(pal):
-    idle = []
-    for up in [0, 0, 1, 1]:
-        frame = Frame(32)
-        draw_warrior(frame, pal, {"up": up, "hand": (21, 19), "sword": 62})
-        idle.append(finish(frame))
+def slash_arc(frame, pal, points, bright):
+    """A slash trail: light pixels with a white core on the leading part."""
+    for index, (x, y) in enumerate(points):
+        frame.fx_px(x, y, pal["light"])
+        if bright and index >= len(points) // 2:
+            frame.fx_px(x, y, WHITE)
+            frame.fx_px(x - 1, y, pal["light"])
 
-    attack = []
+
+def warrior_animations(pal):
+    idle_poses = []
+    for index, up in enumerate([0, 0, 1, 1, 1, 0]):
+        idle_poses.append({"up": up, "hand": (21, 19), "sword": 62 + (index in (2, 3)) * 3, "flutter": index % 3})
+    idle = timed(pose_frames(draw_warrior, pal, idle_poses), IDLE_TIMES)
+
+    base = {"hand": (21, 19), "sword": 55}
+    move = timed(pose_frames(draw_warrior, pal, walk_poses(base, "flutter")), [0.09] * 6)
+    back = timed(pose_frames(draw_warrior, pal, backstep_poses(dict(base, sword=70), "flutter")), [0.1] * 4)
+
+    # Slash: crouch + raise the sword back (anticipation), whip it forward (held),
+    # drag it low (follow-through), settle back to the guard
     attack_poses = [
-        {"lean": -1, "hand": (15, 10), "sword": 150},   # wind-up: sword raised back over the head
-        {"lean": 1, "hand": (22, 14), "sword": 10},     # strike: horizontal slash forward
-        {"lean": 1, "up": 1, "hand": (21, 20), "sword": -45},  # follow-through: blade low
-        {"lean": 0, "up": 1, "hand": (21, 19), "sword": 30},   # recover
+        {"lean": -1, "up": 1, "hand": (16, 12), "sword": 140, "flutter": 0, "squash": (1.04, 0.96)},
+        {"lean": -2, "up": 1, "hand": (15, 9), "sword": 160, "flutter": 1},
+        {"lean": 2, "up": 0, "hand": (23, 15), "sword": 5, "flutter": 2, "squash": (1.06, 0.98), "step": (1, 0, -1, 0)},
+        {"lean": 2, "up": 1, "hand": (22, 20), "sword": -50, "flutter": 2, "step": (1, 0, -1, 0)},
+        {"lean": 1, "up": 1, "hand": (21, 21), "sword": -35, "flutter": 1},
+        {"lean": 0, "up": 0, "hand": (21, 19), "sword": 25, "flutter": 0},
+        {"lean": 0, "up": 0, "hand": (21, 19), "sword": 55, "flutter": 0},
     ]
-    for index, pose in enumerate(attack_poses):
-        frame = Frame(32)
-        draw_warrior(frame, pal, pose)
-        if index == 1:   # a thin slash arc in front of the blade
-            for x, y in [(24, 5), (26, 6), (28, 8), (29, 10), (30, 12)]:
-                frame.fx_px(x, y, pal["light"])
-            for x, y in [(27, 7), (29, 9), (30, 11)]:
-                frame.fx_px(x, y, WHITE)
-        attack.append(finish(frame))
+
+    def slash_fx(frame, index, pose):
+        if index == 2:
+            slash_arc(frame, pal, [(23, 4), (25, 5), (27, 7), (29, 9), (30, 11), (31, 14)], True)
+        if index == 3:
+            slash_arc(frame, pal, [(29, 12), (30, 15), (30, 18), (29, 21)], False)
+
+    attack = timed(pose_frames(draw_warrior, pal, attack_poses, slash_fx), [0.08, 0.06, 0.12, 0.07, 0.08, 0.08, 0.08])
+
+    # Combo: down-slash, reverse, rising slash, settle
+    combo_poses = [
+        {"lean": -1, "up": 1, "hand": (16, 11), "sword": 150, "flutter": 0},
+        {"lean": 2, "hand": (23, 15), "sword": 0, "flutter": 2, "step": (1, 0, -1, 0)},
+        {"lean": 2, "up": 1, "hand": (22, 21), "sword": -55, "flutter": 2, "step": (1, 0, -1, 0)},
+        {"lean": 1, "up": 2, "hand": (21, 23), "sword": -80, "flutter": 1, "step": (2, 0, -1, 0), "squash": (1.05, 0.95)},
+        {"lean": 3, "up": -1, "hand": (23, 12), "sword": 75, "flutter": 0, "step": (2, 0, -1, 0), "squash": (0.96, 1.05)},
+        {"lean": 2, "up": -1, "hand": (20, 9), "sword": 115, "flutter": 2},
+        {"lean": 1, "up": 0, "hand": (21, 15), "sword": 70, "flutter": 1},
+        {"lean": 0, "up": 0, "hand": (21, 19), "sword": 55, "flutter": 0},
+    ]
+
+    def combo_fx(frame, index, pose):
+        if index == 1:
+            slash_arc(frame, pal, [(24, 5), (26, 6), (28, 8), (30, 11), (31, 14)], True)
+        if index == 4:
+            slash_arc(frame, pal, [(29, 24), (30, 21), (31, 17), (30, 13), (29, 9), (27, 6)], True)
+
+    combo = timed(pose_frames(draw_warrior, pal, combo_poses, combo_fx), [0.07, 0.09, 0.05, 0.06, 0.1, 0.07, 0.08, 0.08])
+
+    # Crit / heavy: deep crouch, sword straight up (stretch), chop down with a white flash
+    crit_poses = [
+        {"lean": -1, "up": 2, "hand": (14, 10), "sword": 165, "flutter": 0, "squash": (1.06, 0.94)},
+        {"lean": -1, "up": -1, "hand": (16, 6), "sword": 95, "flutter": 1, "squash": (0.95, 1.06)},
+        {"lean": -2, "up": -1, "hand": (15, 6), "sword": 120, "flutter": 2},
+        {"lean": 2, "up": 2, "hand": (21, 17), "sword": -50, "flutter": 2, "step": (2, 0, -1, 0), "squash": (1.1, 0.93)},
+        {"lean": 2, "up": 2, "hand": (21, 18), "sword": -58, "flutter": 1, "step": (2, 0, -1, 0)},
+        {"lean": 2, "up": 1, "hand": (22, 20), "sword": -20, "flutter": 0, "step": (1, 0, 0, 0)},
+        {"lean": 1, "up": 0, "hand": (21, 19), "sword": 30, "flutter": 1},
+        {"lean": 0, "up": 0, "hand": (21, 19), "sword": 55, "flutter": 0},
+    ]
+
+    def heavy_fx(frame, index, pose):
+        if index == 3:
+            slash_arc(frame, pal, [(18, 2), (22, 2), (26, 4), (29, 7), (31, 11), (31, 16), (31, 21)], True)
+            flash_star(frame, 29, 27, 3)
+            dust_puff(frame, 7)
+        if index == 4:
+            dust_puff(frame, 9)
+
+    crit = pose_frames(draw_warrior, pal, crit_poses, heavy_fx)
+    crit[3] = flash_body(crit[3], 0.2)
+    crit = timed(crit, [0.1, 0.07, 0.05, 0.16, 0.09, 0.08, 0.08, 0.1])
+
+    victory_poses = [
+        {"up": 2, "hand": (20, 17), "sword": 70, "flutter": 0, "squash": (1.06, 0.94)},
+        {"up": -1, "hand": (21, 8), "sword": 90, "flutter": 2, "lift": 3, "squash": (0.95, 1.06)},
+        {"up": -1, "hand": (21, 7), "sword": 90, "flutter": 1, "lift": 4},
+        {"up": 2, "hand": (21, 9), "sword": 90, "flutter": 2, "squash": (1.08, 0.92)},
+        {"up": 0, "hand": (21, 8), "sword": 90, "flutter": 0},
+        {"up": 0, "hand": (21, 8), "sword": 90, "flutter": 1},
+    ]
+
+    def victory_fx(frame, index, pose):
+        if index in (2, 4):
+            flash_star(frame, 21, 0 + (index == 4) * 1, 1)
+        if index == 3:
+            dust_puff(frame, 5)
+
+    victory = timed(pose_frames(draw_warrior, pal, victory_poses, victory_fx), [0.08, 0.07, 0.1, 0.08, 0.16, 0.4])
+
+    # Death: knocked back, sword flies out of the hand, falls flat on the back
+    def dropped_sword(floor):
+        draw_sword(floor, 4, GROUND, 0)
+
+    def flying_sword(frame):
+        draw_sword(frame, 6, 6, 140)
+
+    def flying_sword_fx(fx_frame):
+        temp = Frame(32)
+        flying_sword(temp)
+        fx_frame.fx.alpha_composite(add_outline(temp.body))
+
+    death_steps = [
+        ({"lean": -2, "up": 1, "hand": (19, 12), "sword": 130, "flutter": 2}, 0, 0.3, None),
+        ({"lean": -3, "up": 1, "hand": (17, 10), "no_sword": True, "flutter": 2}, 0, 0.2, flying_sword_fx),
+        ({"lean": -3, "up": 2, "hand": (19, 18), "no_sword": True, "flutter": 1, "dropped": True}, 0, 0.2, None),
+        ({"hand": (19, 18), "no_sword": True, "dropped": True}, 25, 0.2, None),
+        ({"hand": (19, 18), "no_sword": True, "dropped": True}, 60, 0.25, None),
+        ({"hand": (19, 18), "no_sword": True, "dropped": True}, 85, 0.3, None),
+        ({"hand": (19, 18), "no_sword": True, "dropped": True}, 90, 0.3, None),
+    ]
+    death = timed(death_sequence(draw_warrior, pal, death_steps, dropped_sword),
+                  [0.07, 0.09, 0.1, 0.07, 0.07, 0.08, 0.5])
 
     return {
         "idle": idle,
+        "move": move,
+        "return": back,
         "attack": attack,
+        "combo": combo,
+        "crit": crit,
         "hurt": hurt_frames(draw_warrior, pal, {"hand": (21, 19), "sword": 62}),
-        "death": death_frames(draw_warrior, pal, {"hand": (21, 19), "sword": 62}),
+        "death": death,
+        "victory": victory,
+        "spawn": spawn_frames(draw_warrior, pal, base, "flutter"),
     }
 
 
 # ---------------------------------------------------------------------------
 # ARCHER  (ai "ranged"): hooded ranger with a tall bow and a quiver
 # pose keys: up, lean, pull (how far the string is drawn back),
-#            arrow ("none" / "nocked" / "flying"), hand_rest (draw hand at the chest)
+#            arrow ("none" / "nocked" / "flying"), wobble (string vibration -1/0/1),
+#            charge (0-3 glow on the arrow tip), cloak (0-2 sway), cheer (fist raised),
+#            step / kneel, no_bow (dropped)
 # ---------------------------------------------------------------------------
 
 def draw_archer(frame, pal, pose):
+    kneel = pose.get("kneel", 0)
     u = pose.get("lean", 0)
-    v = pose.get("up", 0)
+    v = pose.get("up", 0) + kneel
     pull = pose.get("pull", 0)
     arrow = pose.get("arrow", "none")
+    wobble = pose.get("wobble", 0)
+    cloak = pose.get("cloak", 0)
+    front_x, front_lift, back_x, back_lift, _ = legs_with_step(pose)
+    has_bow = not pose.get("no_bow")
 
     bow_x = 22 + u
     bow_top = 7 + v
     bow_bottom = 27 + v
     bow_mid = 17 + v
 
-    # cloak hanging behind the body
-    frame.poly([(12 + u, 13 + v), (15 + u, 14 + v), (13, 25), (10, 25)], pal["dark"])
+    # cloak hanging behind the body; the hem sways (secondary motion)
+    frame.poly([(12 + u, 13 + v), (15 + u, 14 + v), (13 - cloak // 2, 25), (10 - cloak, 25)], pal["dark"])
+    frame.px(10 - cloak, 24, pal["dark"])
 
     # quiver on the back with two arrow fletchings sticking out
     frame.rect(9 + u, 11 + v, 11 + u, 19 + v, LEATHER)
@@ -540,10 +965,11 @@ def draw_archer(frame, pal, pose):
     frame.px(8 + u, 10 + v, CLOTH_DARK)
 
     # legs: slim, leather boots
-    frame.rect(12, 23, 13, GROUND, LEATHER_DARK)
-    frame.rect(16, 23, 17, GROUND, LEATHER_DARK)
-    frame.rect(11, GROUND - 1, 13, GROUND, LEATHER)
-    frame.rect(16, GROUND - 1, 18, GROUND, LEATHER)
+    top = 23 + kneel
+    frame.rect(12 + back_x, top, 13 + back_x, GROUND - back_lift, LEATHER_DARK)
+    frame.rect(16 + front_x, top, 17 + front_x, GROUND - front_lift, LEATHER_DARK)
+    frame.rect(11 + back_x, GROUND - 1 - back_lift, 13 + back_x, GROUND - back_lift, LEATHER)
+    frame.rect(16 + front_x, GROUND - 1 - front_lift, 18 + front_x, GROUND - front_lift, LEATHER)
 
     # torso: green jerkin
     frame.rect(12 + u, 14 + v, 17 + u, 23 + v, pal["main"])
@@ -552,50 +978,57 @@ def draw_archer(frame, pal, pose):
 
     # hood: pointed at the back, opening at the front for the face
     frame.ellipse(11 + u, 5 + v, 19 + u, 14 + v, pal["main"])
-    frame.poly([(12 + u, 6 + v), (7 + u, 12 + v), (12 + u, 12 + v)], pal["main"])
+    frame.poly([(12 + u, 6 + v), (7 + u - cloak // 2, 12 + v), (12 + u, 12 + v)], pal["main"])
     frame.rect(12 + u, 6 + v, 14 + u, 8 + v, pal["light"])
     frame.rect(15 + u, 9 + v, 18 + u, 13 + v, SKIN)            # face
     frame.rect(15 + u, 9 + v, 18 + u, 9 + v, SKIN_DARK)        # hood shadow on the brow
     frame.px(17 + u, 10 + v, OUTLINE)                         # eye
     frame.rect(18 + u, 7 + v, 19 + u, 8 + v, pal["dark"])      # hood rim
 
-    # bow: curved stave bulging forward
-    half = (bow_bottom - bow_top) / 2.0
-    for y in range(bow_top, bow_bottom + 1):
-        t = (y - bow_mid) / half
-        bulge = round(3 * (1 - t * t))
-        frame.px(bow_x + bulge, y, LEATHER)
-        if abs(t) < 0.75:
-            frame.px(bow_x + bulge - 1, y, LEATHER_DARK)
-    frame.px(bow_x, bow_top, CLOTH)
-    frame.px(bow_x, bow_bottom, CLOTH)
+    if has_bow:
+        # bow: curved stave bulging forward
+        half = (bow_bottom - bow_top) / 2.0
+        for y in range(bow_top, bow_bottom + 1):
+            t = (y - bow_mid) / half
+            bulge = round(3 * (1 - t * t))
+            frame.px(bow_x + bulge, y, LEATHER)
+            if abs(t) < 0.75:
+                frame.px(bow_x + bulge - 1, y, LEATHER_DARK)
+        frame.px(bow_x, bow_top, CLOTH)
+        frame.px(bow_x, bow_bottom, CLOTH)
 
-    # string: from the tips to the pull point
-    pull_x = bow_x - pull
-    for x, y in line_points(bow_x, bow_top + 1, pull_x, bow_mid) + line_points(pull_x, bow_mid, bow_x, bow_bottom - 1):
-        frame.px(x, y, CLOTH_DARK)
+        # string: from the tips to the pull point (vibrates after a release)
+        pull_x = bow_x - pull
+        string_mid = bow_mid
+        string_x = pull_x + wobble
+        for x, y in line_points(bow_x, bow_top + 1, string_x, string_mid) + line_points(string_x, string_mid, bow_x, bow_bottom - 1):
+            frame.px(x, y, CLOTH_DARK)
 
-    # arrow
-    if arrow == "nocked":
-        for x, y in line_points(pull_x, bow_mid, bow_x + 6, bow_mid):
-            frame.px(x, y, LEATHER)
-        frame.px(bow_x + 6, bow_mid, METAL)
-        frame.px(bow_x + 7, bow_mid, WHITE)
-        frame.px(pull_x - 1, bow_mid - 1, CLOTH)              # fletching
-        frame.px(pull_x - 1, bow_mid + 1, CLOTH)
-    elif arrow == "flying":
-        for x in range(bow_x + 4, 30):
-            frame.px(x, bow_mid, LEATHER)
-        frame.px(30, bow_mid, WHITE)
+        # arrow
+        if arrow == "nocked":
+            for x, y in line_points(pull_x, bow_mid, bow_x + 6, bow_mid):
+                frame.px(x, y, LEATHER)
+            frame.px(bow_x + 6, bow_mid, METAL)
+            frame.px(bow_x + 7, bow_mid, WHITE)
+            frame.px(pull_x - 1, bow_mid - 1, CLOTH)              # fletching
+            frame.px(pull_x - 1, bow_mid + 1, CLOTH)
+        elif arrow == "flying":
+            for x in range(bow_x + 4, 30):
+                frame.px(x, bow_mid, LEATHER)
+            frame.px(30, bow_mid, WHITE)
 
-    # bow arm reaching forward to grip the bow
-    for x, y in line_points(16 + u, 16 + v, bow_x + 2, bow_mid):
-        frame.px(x, y, pal["main"])
-    frame.px(bow_x + 2, bow_mid, SKIN)
-    frame.px(bow_x + 3, bow_mid, SKIN)
+        # bow arm reaching forward to grip the bow
+        for x, y in line_points(16 + u, 16 + v, bow_x + 2, bow_mid):
+            frame.px(x, y, pal["main"])
+        frame.px(bow_x + 2, bow_mid, SKIN)
+        frame.px(bow_x + 3, bow_mid, SKIN)
 
-    # drawing arm: hand on the string, or resting at the chest
-    if pull > 0:
+    # drawing arm: hand on the string, raised in a cheer, or resting at the chest
+    if pose.get("cheer"):
+        frame.line(15 + u, 15 + v, 17 + u, 9 + v, pal["dark"])
+        frame.rect(17 + u, 7 + v, 18 + u, 8 + v, SKIN)
+    elif pull > 0 and has_bow:
+        pull_x = bow_x - pull
         for x, y in line_points(14 + u, 16 + v, pull_x, bow_mid):
             frame.px(x, y, pal["dark"])
         frame.px(pull_x, bow_mid, SKIN)
@@ -604,57 +1037,174 @@ def draw_archer(frame, pal, pose):
         frame.px(15 + u, 18 + v, SKIN)
 
 
-def archer_animations(pal):
-    idle = []
-    for up in [0, 0, 1, 1]:
-        frame = Frame(32)
-        draw_archer(frame, pal, {"up": up})
-        idle.append(finish(frame))
+def arrow_charge_glow(frame, pal, x, y, level):
+    """Light gathering on a drawn arrow tip (charged shot)."""
+    if level <= 0:
+        return
+    frame.fx_px(x, y, WHITE)
+    for d in range(1, level + 1):
+        frame.fx_px(x + d, y, pal["light"] if d > 1 else WHITE)
+        frame.fx_px(x, y - d, pal["light"])
+        frame.fx_px(x, y + d, pal["light"])
+    if level >= 3:
+        frame.fx_px(x - 2, y - 2, WHITE)
+        frame.fx_px(x + 2, y + 2, pal["light"])
+        frame.fx_px(x - 2, y + 2, pal["light"])
 
-    attack = []
+
+def archer_animations(pal):
+    idle_poses = []
+    for index, up in enumerate([0, 0, 1, 1, 1, 0]):
+        idle_poses.append({"up": up, "cloak": [0, 1, 2, 1, 0, 0][index]})
+    idle = timed(pose_frames(draw_archer, pal, idle_poses), IDLE_TIMES)
+
+    move = timed(pose_frames(draw_archer, pal, walk_poses({}, "cloak")), [0.08] * 6)
+    back = timed(pose_frames(draw_archer, pal, backstep_poses({"arrow": "nocked", "pull": 2}, "cloak")), [0.09] * 4)
+
+    # Normal shot: nock, draw, aim (held), release with recoil, string vibrates, settle
     attack_poses = [
-        {"pull": 2, "arrow": "nocked"},               # wind-up: nock and start the draw
-        {"pull": 6, "arrow": "nocked", "lean": -1},   # full draw
-        {"pull": 0, "arrow": "flying", "lean": -1},   # release: arrow leaves, string snaps back
-        {"pull": 0, "arrow": "none", "up": 1},        # recover
+        {"pull": 1, "arrow": "nocked", "cloak": 0},
+        {"pull": 3, "arrow": "nocked", "cloak": 0, "up": 1},
+        {"pull": 6, "arrow": "nocked", "lean": -1, "cloak": 1, "up": 1},
+        {"pull": 0, "arrow": "flying", "lean": -2, "wobble": 2, "cloak": 2, "squash": (1.04, 0.97)},
+        {"pull": 0, "arrow": "none", "lean": -1, "wobble": -1, "cloak": 1},
+        {"pull": 0, "arrow": "none", "wobble": 1, "cloak": 0},
+        {"pull": 0, "arrow": "none", "up": 1, "cloak": 0},
     ]
-    for index, pose in enumerate(attack_poses):
-        frame = Frame(32)
-        draw_archer(frame, pal, pose)
-        if index == 2:   # string vibration lines
+
+    def shot_fx(frame, index, pose):
+        if index == 3:
             frame.fx_px(19, 12, pal["light"])
             frame.fx_px(19, 22, pal["light"])
-        attack.append(finish(frame))
+            frame.fx_px(31, 17, WHITE)
+
+    attack = timed(pose_frames(draw_archer, pal, attack_poses, shot_fx), [0.07, 0.07, 0.12, 0.06, 0.06, 0.07, 0.08])
+
+    # Quick draw: snap-shot, no aiming hold
+    quick_poses = [
+        {"pull": 4, "arrow": "nocked", "cloak": 1},
+        {"pull": 6, "arrow": "nocked", "lean": -1, "cloak": 2},
+        {"pull": 0, "arrow": "flying", "lean": -2, "wobble": 2, "cloak": 2},
+        {"pull": 0, "wobble": -1, "lean": -1, "cloak": 1},
+        {"pull": 0, "cloak": 0},
+    ]
+
+    def quick_fx(frame, index, pose):
+        if index == 2:
+            frame.fx_px(31, 17, WHITE)
+            frame.fx_px(20, 13, pal["light"])
+
+    quickdraw = timed(pose_frames(draw_archer, pal, quick_poses, quick_fx), [0.05, 0.05, 0.06, 0.05, 0.06])
+
+    # Charged shot (crit): kneel, draw past full, light gathers, big release with a flash
+    charged_poses = [
+        {"pull": 2, "arrow": "nocked", "up": 1, "cloak": 0},
+        {"pull": 4, "arrow": "nocked", "kneel": 2, "cloak": 1, "squash": (1.04, 0.96)},
+        {"pull": 7, "arrow": "nocked", "kneel": 2, "lean": -1, "charge": 1, "cloak": 1},
+        {"pull": 7, "arrow": "nocked", "kneel": 2, "lean": -1, "charge": 2, "cloak": 2},
+        {"pull": 7, "arrow": "nocked", "kneel": 2, "lean": -1, "charge": 3, "cloak": 2},
+        {"pull": 0, "arrow": "flying", "kneel": 2, "lean": -3, "wobble": 2, "cloak": 2, "squash": (1.06, 0.95)},
+        {"pull": 0, "kneel": 1, "lean": -2, "wobble": -1, "cloak": 1},
+        {"pull": 0, "cloak": 0},
+    ]
+
+    def charged_fx(frame, index, pose):
+        if pose.get("charge"):
+            tip_x = 22 + pose.get("lean", 0) + 7
+            tip_y = 17 + pose.get("kneel", 0)
+            arrow_charge_glow(frame, pal, tip_x, tip_y, pose["charge"])
+        if index == 5:
+            for x in range(20, 32):
+                frame.fx_px(x, 18, pal["light"] if x % 2 else WHITE)
+                frame.fx_px(x, 20, pal["light"])
+            flash_star(frame, 29, 19, 2)
+
+    charged = pose_frames(draw_archer, pal, charged_poses, charged_fx)
+    charged[5] = flash_body(charged[5], 0.18)
+    charged = timed(charged, [0.07, 0.08, 0.1, 0.1, 0.12, 0.12, 0.08, 0.1])
+
+    victory_poses = [
+        {"up": 2, "cloak": 0, "squash": (1.06, 0.94)},
+        {"up": -1, "cloak": 2, "cheer": True, "lift": 3, "squash": (0.95, 1.06)},
+        {"up": -1, "cloak": 1, "cheer": True, "lift": 4},
+        {"up": 2, "cloak": 2, "cheer": True, "squash": (1.08, 0.92)},
+        {"up": 0, "cloak": 0, "cheer": True},
+        {"up": 0, "cloak": 1, "cheer": True},
+    ]
+
+    def victory_fx(frame, index, pose):
+        if index in (2, 4):
+            frame.fx_px(18, 5, WHITE)
+        if index == 3:
+            dust_puff(frame, 5)
+
+    victory = timed(pose_frames(draw_archer, pal, victory_poses, victory_fx), [0.08, 0.07, 0.1, 0.08, 0.16, 0.4])
+
+    # Death: hit spins them around, bow slips, knees buckle, falls on the back
+    def dropped_bow(floor):
+        for x in range(3, 13):
+            floor.px(x, GROUND - (1 if 5 < x < 11 else 0), LEATHER)
+        floor.line(3, GROUND, 12, GROUND, CLOTH_DARK)
+
+    death_steps = [
+        ({"lean": 1, "up": 1, "cloak": 2}, 0, 0.3, None),
+        ({"lean": -1, "up": 2, "cloak": 2, "no_bow": True, "dropped": True}, 0, 0.2, None),
+        ({"kneel": 3, "cloak": 1, "no_bow": True, "dropped": True}, 0, 0.2, None),
+        ({"kneel": 5, "lean": -1, "no_bow": True, "dropped": True}, 0, 0.2, None),
+        ({"kneel": 5, "no_bow": True, "dropped": True}, 40, 0.25, None),
+        ({"kneel": 5, "no_bow": True, "dropped": True}, 80, 0.3, None),
+        ({"kneel": 5, "no_bow": True, "dropped": True}, 90, 0.3, None),
+    ]
+    death = death_sequence(draw_archer, pal, death_steps, dropped_bow)
+    death[1] = death[1].transpose(Image.FLIP_LEFT_RIGHT)       # spun round by the hit
+    death = timed(death, [0.07, 0.08, 0.1, 0.12, 0.07, 0.08, 0.5])
 
     return {
         "idle": idle,
+        "move": move,
+        "return": back,
         "attack": attack,
+        "quickdraw": quickdraw,
+        "charged": charged,
         "hurt": hurt_frames(draw_archer, pal, {}),
-        "death": death_frames(draw_archer, pal, {}),
+        "death": death,
+        "victory": victory,
+        "spawn": spawn_frames(draw_archer, pal, {}, "cloak"),
     }
 
 
 # ---------------------------------------------------------------------------
 # HEALER  (ai "healer"): robed cleric with a white veil and a tall orb staff
-# pose keys: up, lean, staff (top_x, top_y, bottom_x, bottom_y), glow (0-3)
+# pose keys: up, lean, staff (top_x, top_y, bottom_x, bottom_y), glow (0-3),
+#            veil (0-2 sway), step / kneel, no_staff (dropped)
 # ---------------------------------------------------------------------------
 
 def draw_healer(frame, pal, pose):
+    kneel = pose.get("kneel", 0)
     u = pose.get("lean", 0)
-    v = pose.get("up", 0)
+    v = pose.get("up", 0) + kneel
     top_x, top_y, bottom_x, bottom_y = pose.get("staff", (23, 5, 23, GROUND))
     top_x += u
     bottom_x += u
     top_y += v
+    veil = pose.get("veil", 0)
+    front_x, front_lift, back_x, back_lift, _ = legs_with_step(pose)
+    hem = GROUND - kneel // 2
 
-    # veil hanging down the back
-    frame.poly([(12 + u, 7 + v), (9 + u, 19 + v), (13 + u, 19 + v)], CLOTH_DARK)
+    # veil hanging down the back; its tip sways (secondary motion)
+    frame.poly([(12 + u, 7 + v), (9 + u - veil, 19 + v), (13 + u, 19 + v)], CLOTH_DARK)
+
+    # feet peeking out under the robe when walking
+    if pose.get("step"):
+        frame.rect(11 + back_x, GROUND - back_lift, 13 + back_x, GROUND - back_lift, LEATHER_DARK)
+        frame.rect(17 + front_x, GROUND - front_lift, 19 + front_x, GROUND - front_lift, LEATHER_DARK)
 
     # robe: wide at the hem, in the role colour, with white trim
-    frame.poly([(12 + u, 14 + v), (18 + u, 14 + v), (21, GROUND), (9, GROUND)], pal["main"])
-    frame.poly([(12 + u, 14 + v), (13 + u, 14 + v), (11, GROUND), (9, GROUND)], pal["light"])
-    frame.poly([(17 + u, 14 + v), (18 + u, 14 + v), (21, GROUND), (19, GROUND)], pal["dark"])
-    frame.rect(9, GROUND - 1, 21, GROUND, CLOTH)              # hem trim
+    hem_shift = (front_x + back_x) // 2
+    frame.poly([(12 + u, 14 + v), (18 + u, 14 + v), (21 + hem_shift, hem - 1), (9 + hem_shift, hem - 1)], pal["main"])
+    frame.poly([(12 + u, 14 + v), (13 + u, 14 + v), (11 + hem_shift, hem - 1), (9 + hem_shift, hem - 1)], pal["light"])
+    frame.poly([(17 + u, 14 + v), (18 + u, 14 + v), (21 + hem_shift, hem - 1), (19 + hem_shift, hem - 1)], pal["dark"])
+    frame.rect(9 + hem_shift, hem - 1, 21 + hem_shift, hem, CLOTH)    # hem trim
     frame.rect(15 + u, 15 + v, 15 + u, 18 + v, CLOTH)         # healer's cross on the chest
     frame.rect(14 + u, 16 + v, 16 + u, 16 + v, CLOTH)
     frame.rect(12 + u, 19 + v, 18 + u, 19 + v, CLOTH_DARK)    # sash
@@ -667,6 +1217,11 @@ def draw_healer(frame, pal, pose):
     frame.px(17 + u, 10 + v, OUTLINE)                         # eye
     frame.rect(13 + u, 7 + v, 18 + u, 7 + v, pal["main"])      # circlet
     frame.px(18 + u, 7 + v, pal["light"])
+
+    if pose.get("no_staff"):
+        frame.rect(17 + u, 16 + v, 18 + u, 18 + v, pal["main"])   # empty hands clasped
+        frame.px(18 + u, 18 + v, SKIN)
+        return
 
     # staff: wooden shaft with a crescent cradle and orb on top
     for x, y in line_points(bottom_x, bottom_y, top_x, top_y + 2):
@@ -689,6 +1244,9 @@ def draw_healer(frame, pal, pose):
     frame.px(hand_x, hand_y, SKIN)
     frame.px(hand_x, hand_y + 1, SKIN_DARK)
 
+    # orb glow (fx layer, no outline)
+    healer_glow(frame, pal, top_x, top_y, pose.get("glow", 0))
+
 
 def healer_glow(frame, pal, top_x, top_y, level):
     """Healing light around the orb, drawn on the fx layer (no outline)."""
@@ -709,35 +1267,123 @@ def healer_glow(frame, pal, top_x, top_y, level):
     frame.fx_px(top_x, top_y, WHITE)
 
 
-def healer_animations(pal):
-    idle = []
-    for index, up in enumerate([0, 0, 1, 1]):
-        frame = Frame(32)
-        draw_healer(frame, pal, {"up": up})
-        if index == 1:   # tiny twinkle on the orb so the idle feels alive
-            frame.fx_px(22, 4, WHITE)
-        idle.append(finish(frame))
+def healer_motes(frame, pal, top_x, top_y, phase):
+    """Three motes orbiting the orb while channelling."""
+    for k in range(3):
+        angle = phase * math.pi / 3 + k * 2 * math.pi / 3
+        x = round(top_x + math.cos(angle) * 4)
+        y = round(top_y + math.sin(angle) * 3)
+        frame.fx_px(x, y, WHITE if k == 0 else pal["light"])
 
-    attack = []
+
+def heal_ring(frame, pal, cx, cy, radius, bright):
+    for angle_step in range(24):
+        angle = angle_step * math.pi / 12
+        x = round(cx + math.cos(angle) * radius)
+        y = round(cy + math.sin(angle) * radius * 0.8)
+        frame.fx_px(x, y, WHITE if bright and angle_step % 2 == 0 else pal["light"])
+
+
+def healer_animations(pal):
+    idle_poses = []
+    for index, up in enumerate([0, 0, 1, 1, 1, 0]):
+        idle_poses.append({"up": up, "veil": [0, 1, 2, 1, 0, 0][index], "glow": 1 if index == 1 else 0})
+    idle = timed(pose_frames(draw_healer, pal, idle_poses), IDLE_TIMES)
+
+    move = timed(pose_frames(draw_healer, pal, walk_poses({}, "veil")), [0.1] * 6)
+    back = timed(pose_frames(draw_healer, pal, backstep_poses({}, "veil")), [0.11] * 4)
+
+    # Cast (single heal or staff bolt): lift the staff, gather light, thrust (held), fade
     attack_poses = [
-        ({"staff": (22, 3, 21, 26), "lean": -1}, 1),        # wind-up: staff lifted, light gathers
-        ({"staff": (26, 6, 20, GROUND), "lean": 1}, 3),     # cast: staff thrust forward, bright flare
-        ({"staff": (25, 6, 21, GROUND), "lean": 1}, 2),     # follow-through: glow fading
-        ({"staff": (23, 5, 23, GROUND), "up": 1}, 0),       # recover
+        {"staff": (22, 4, 21, 26), "lean": -1, "glow": 1, "veil": 0},
+        {"staff": (21, 2, 21, 25), "lean": -1, "up": -1, "glow": 2, "veil": 1, "squash": (0.97, 1.03)},
+        {"staff": (26, 6, 20, GROUND), "lean": 1, "glow": 3, "veil": 2, "squash": (1.04, 0.98)},
+        {"staff": (26, 6, 20, GROUND), "lean": 1, "glow": 2, "veil": 2},
+        {"staff": (25, 6, 21, GROUND), "lean": 1, "glow": 1, "veil": 1},
+        {"staff": (24, 5, 22, GROUND), "glow": 0, "veil": 0},
+        {"staff": (23, 5, 23, GROUND), "up": 1, "veil": 0},
     ]
-    for pose, glow in attack_poses:
-        frame = Frame(32)
-        draw_healer(frame, pal, pose)
-        top_x = pose["staff"][0] + pose.get("lean", 0)
-        top_y = pose["staff"][1] + pose.get("up", 0)
-        healer_glow(frame, pal, top_x, top_y, glow)
-        attack.append(finish(frame))
+    attack = timed(pose_frames(draw_healer, pal, attack_poses), [0.08, 0.08, 0.12, 0.07, 0.07, 0.08, 0.08])
+
+    # Channel (loops): staff held up and forward, the orb pulses, motes orbit
+    channel_poses = []
+    for index, glow in enumerate([1, 2, 3, 2, 1, 2]):
+        channel_poses.append({"staff": (24, 4, 22, GROUND), "glow": glow, "veil": index % 3, "up": [0, 0, 1, 1, 0, 0][index]})
+
+    def channel_fx(frame, index, pose):
+        healer_motes(frame, pal, 24, 4 + pose["up"], index)
+
+    channel = timed(pose_frames(draw_healer, pal, channel_poses, channel_fx), [0.1] * 6)
+
+    # Burst heal (big heal / revive): kneel and gather, rise with the staff high, a ring of light bursts out
+    burst_poses = [
+        {"staff": (22, 7, 22, GROUND), "kneel": 2, "glow": 1, "veil": 0, "squash": (1.04, 0.96)},
+        {"staff": (22, 6, 22, GROUND), "kneel": 2, "glow": 2, "veil": 1},
+        {"staff": (22, 5, 22, GROUND), "kneel": 1, "glow": 3, "veil": 2},
+        {"staff": (23, 0, 22, 24), "up": -1, "glow": 3, "veil": 2, "squash": (0.95, 1.06)},
+        {"staff": (23, 0, 22, 24), "up": -1, "glow": 3, "veil": 1},
+        {"staff": (23, 1, 22, 25), "glow": 2, "veil": 1},
+        {"staff": (23, 3, 23, 27), "glow": 1, "veil": 0},
+        {"staff": (23, 5, 23, GROUND), "glow": 0, "veil": 0},
+    ]
+
+    def burst_fx(frame, index, pose):
+        if index == 4:
+            heal_ring(frame, pal, 16, 16, 12, True)
+            flash_star(frame, 23, 0, 2)
+        if index == 5:
+            heal_ring(frame, pal, 16, 16, 14, False)
+        if index == 6:
+            for x, y in ((3, 10), (29, 12), (6, 24), (27, 25)):
+                frame.fx_px(x, y, pal["light"])
+
+    burst = pose_frames(draw_healer, pal, burst_poses, burst_fx)
+    burst[4] = flash_body(burst[4], 0.15)
+    burst = timed(burst, [0.08, 0.08, 0.08, 0.06, 0.14, 0.09, 0.08, 0.1])
+
+    victory_poses = [
+        {"up": 2, "veil": 0, "squash": (1.06, 0.94)},
+        {"up": -1, "staff": (23, 0, 22, 24), "veil": 2, "glow": 1, "lift": 2, "squash": (0.95, 1.06)},
+        {"up": -1, "staff": (23, 0, 22, 24), "veil": 1, "glow": 2, "lift": 3},
+        {"up": 1, "staff": (23, 1, 22, 26), "veil": 2, "glow": 2, "squash": (1.06, 0.94)},
+        {"up": 0, "staff": (23, 0, 22, 24), "veil": 0, "glow": 2},
+        {"up": 0, "staff": (23, 0, 22, 24), "veil": 1, "glow": 1},
+    ]
+    victory = timed(pose_frames(draw_healer, pal, victory_poses), [0.08, 0.07, 0.1, 0.08, 0.16, 0.4])
+
+    # Death: sinks to the knees, staff topples, folds forward; the orb's light rises away
+    def dropped_staff(floor):
+        floor.line(2, GROUND, 13, GROUND, LEATHER)
+        floor.rect(1, GROUND - 1, 3, GROUND, pal["dark"])
+
+    def wisp(fx_frame):
+        fx_frame.fx_px(20, 12, pal["light"])
+        fx_frame.fx_px(20, 11, WHITE)
+        fx_frame.fx_px(21, 9, pal["light"])
+
+    death_steps = [
+        ({"lean": -1, "up": 1, "veil": 2, "glow": 0}, 0, 0.3, None),
+        ({"kneel": 3, "staff": (24, 6, 23, GROUND), "veil": 1}, 0, 0.2, None),
+        ({"kneel": 5, "staff": (26, 9, 22, GROUND), "veil": 0}, 0, 0.2, None),
+        ({"kneel": 5, "no_staff": True, "dropped": True, "veil": 0}, 0, 0.2, wisp),
+        ({"kneel": 6, "lean": 2, "no_staff": True, "dropped": True}, 0, 0.25, None),
+        ({"kneel": 6, "lean": 1, "no_staff": True, "dropped": True}, -55, 0.3, None),
+        ({"kneel": 6, "no_staff": True, "dropped": True}, -90, 0.3, None),
+    ]
+    death = timed(death_sequence(draw_healer, pal, death_steps, dropped_staff),
+                  [0.08, 0.12, 0.12, 0.14, 0.1, 0.08, 0.5])
 
     return {
         "idle": idle,
+        "move": move,
+        "return": back,
         "attack": attack,
+        "channel": channel,
+        "burst": burst,
         "hurt": hurt_frames(draw_healer, pal, {}),
-        "death": death_frames(draw_healer, pal, {}),
+        "death": death,
+        "victory": victory,
+        "spawn": spawn_frames(draw_healer, pal, {}, "veil"),
     }
 
 
@@ -1127,32 +1773,136 @@ def boss_ground_ring(frame, width, colour):
     frame.fx_draw.ellipse([cx - width, BOSS_GROUND - 1, cx + width, BOSS_GROUND + 3], outline=colour)
 
 
-def boss_animations():
-    idle = []
-    for index, up in enumerate([0, 1, 2, 1]):
-        frame = Frame(64)
-        draw_boss(frame, {"up": up, "glow": 2 if index == 2 else 1, "arm": (18, 44, 12, 53 - up)})
-        idle.append(finish(frame))
-
-    attack = []
-    attack_poses = [
-        {"lean": 3, "arm": (22, 18, 14, 7), "jaw": 1, "arm_front": True},   # wind-up: fist raised high
-        {"lean": -2, "up": 2, "arm": (14, 36, 7, 48), "jaw": 1, "arm_front": True},  # strike: smash forward and down
-        {"lean": -2, "up": 3, "arm": (14, 44, 8, 53)},                      # follow-through: fist on the ground
-        {"lean": 0, "up": 1, "arm": (17, 44, 11, 53)},                      # recover
-    ]
-    for index, pose in enumerate(attack_poses):
+def boss_frames(poses, fx=None):
+    """One 64x64 frame per pose. A pose may carry "squash": (sx, sy) to squash or
+    stretch the body around its feet. fx(frame, index, pose) adds glows/sparks."""
+    frames = []
+    for index, pose in enumerate(poses):
         frame = Frame(64)
         draw_boss(frame, pose)
-        if index == 1:   # swipe arc
-            for x, y in [(4, 12), (2, 18), (1, 25), (1, 32), (2, 39)]:
-                frame.fx_px(x, y, BOSS_GLOW_HOT)
-            for x, y in [(5, 15), (3, 22), (3, 29), (3, 36)]:
-                frame.fx_px(x, y, BOSS_GLOW)
-        if index == 2:   # impact dust
+        if fx is not None:
+            fx(frame, index, pose)
+        squash = pose.get("squash", (1, 1))
+        body = boss_squash(frame.body, squash[0], squash[1])
+        image = add_outline(body)
+        image.alpha_composite(frame.fx)
+        frames.append(image)
+    return frames
+
+
+def boss_squash(body, scale_x, scale_y):
+    """Squash/stretch the boss around the middle of its feet (feet stay on BOSS_GROUND)."""
+    if scale_x == 1 and scale_y == 1:
+        return body
+    box = body.getbbox()
+    part = body.crop(box)
+    new_w = max(1, int(round(part.size[0] * scale_x)))
+    new_h = max(1, int(round(part.size[1] * scale_y)))
+    part = part.resize((new_w, new_h), Image.NEAREST)
+    result = Image.new("RGBA", body.size, (0, 0, 0, 0))
+    centre_x = (box[0] + box[2]) // 2
+    result.paste(part, (centre_x - new_w // 2, box[3] - new_h), part)
+    return result
+
+
+def boss_swipe_arc(frame, points, hot):
+    for index, (x, y) in enumerate(points):
+        frame.fx_px(x, y, BOSS_GLOW_HOT if hot and index % 2 == 0 else BOSS_GLOW)
+        frame.fx_px(x, y + 1, BOSS_GLOW)
+
+
+def boss_dust(frame, spread):
+    for x in (30 - spread, 34 + spread, 26 - spread // 2, 38 + spread // 2):
+        frame.fx_px(x, BOSS_GROUND, BOSS_BONE_DARK)
+        frame.fx_px(x, BOSS_GROUND - 1, BOSS_BONE_DARK)
+    frame.fx_px(30 - spread - 2, BOSS_GROUND - 3, BOSS_BONE)
+    frame.fx_px(34 + spread + 2, BOSS_GROUND - 3, BOSS_BONE)
+
+
+def boss_roar_lines(frame, strength):
+    """Shout lines coming out of the open mouth (to the left, the way it faces)."""
+    for k, dy in enumerate((-6, 0, 6)):
+        for d in range(strength):
+            x = 4 - d * 2 - abs(dy) // 3
+            y = 33 + dy + (dy // 6) * d
+            if 0 <= x:
+                frame.fx_px(x, y, BOSS_GLOW_HOT if d == 0 else BOSS_GLOW)
+
+
+def boss_aura(frame, radius, hot):
+    """A clean ring of blood light around the body (transform / roar)."""
+    ry = int(radius * 0.8)
+    frame.fx_draw.ellipse([33 - radius, 34 - ry, 33 + radius, 34 + ry], outline=BOSS_GLOW)
+    if hot:
+        frame.fx_draw.ellipse([33 - radius + 2, 34 - ry + 2, 33 + radius - 2, 34 + ry - 2], outline=BOSS_GLOW_HOT)
+
+
+def boss_animations():
+    # Idle (loops): slow heavy breathing, veins pulse, the far arm sways
+    idle_steps = [(0, 1, 53), (1, 1, 53), (2, 2, 52), (2, 2, 52), (1, 1, 53), (0, 1, 53)]
+    idle_poses = []
+    for up, glow, back_hand in idle_steps:
+        idle_poses.append({"up": up, "glow": glow, "arm": (18, 44, 12, 53 - up), "back_arm": (54, 42, 52, back_hand + up // 2)})
+    idle = timed(boss_frames(idle_poses), [0.26, 0.16, 0.2, 0.26, 0.16, 0.2])
+
+    # Enraged idle (low HP, loops): hunched lower and forward, jaw hanging open,
+    # veins white-hot, quick ragged breaths, sparks rising off the back
+    rage_poses = []
+    for index, up in enumerate([2, 3, 4, 3, 2, 3]):
+        rage_poses.append({"up": up, "lean": -1, "glow": 3, "jaw": 1 if index % 2 == 0 else 0,
+                           "arm": (17, 45, 10, 54), "back_arm": (55, 41, 54, 52)})
+
+    def rage_fx(frame, index, pose):
+        for k in range(3):
+            y = 14 - ((index * 3 + k * 5) % 12)
+            frame.fx_px(40 + k * 6, y, BOSS_GLOW_HOT if k == index % 3 else BOSS_GLOW)
+
+    idle_enraged = timed(boss_frames(rage_poses, rage_fx), [0.1, 0.08, 0.12, 0.1, 0.08, 0.12])
+
+    # Attack 1, overhead smash: rear back with the fist high (anticipation), slam it
+    # down in front (held impact with dust), the body follows through, recover
+    attack_poses = [
+        {"lean": 2, "up": 1, "arm": (20, 26, 16, 14), "jaw": 0},
+        {"lean": 4, "up": 2, "arm": (22, 18, 14, 7), "jaw": 1, "arm_front": True, "squash": (1.04, 0.96)},
+        {"lean": 3, "up": -1, "arm": (22, 16, 15, 4), "jaw": 1, "arm_front": True, "squash": (0.97, 1.03)},
+        {"lean": -3, "up": 3, "arm": (14, 38, 7, 50), "jaw": 1, "arm_front": True, "glow": 2, "squash": (1.05, 0.95)},
+        {"lean": -3, "up": 3, "arm": (14, 44, 8, 54), "glow": 2},
+        {"lean": -2, "up": 2, "arm": (15, 44, 9, 54)},
+        {"lean": -1, "up": 1, "arm": (17, 44, 11, 53)},
+        {"lean": 0, "up": 0, "arm": (18, 44, 12, 53)},
+    ]
+
+    def smash_fx(frame, index, pose):
+        if index == 3:
+            boss_swipe_arc(frame, [(6, 10), (3, 16), (2, 23), (2, 30), (3, 37), (5, 44)], True)
+            boss_dust(frame, 6)
+        if index == 4:
+            boss_dust(frame, 10)
             for x, y in [(1, 58), (3, 56), (12, 57), (14, 59)]:
                 frame.fx_px(x, y, BOSS_BONE_DARK)
-        attack.append(finish(frame))
+
+    attack = timed(boss_frames(attack_poses, smash_fx), [0.1, 0.1, 0.06, 0.14, 0.1, 0.08, 0.08, 0.1])
+
+    # Attack 2, horizontal swipe: the claw swings round from behind the body,
+    # rakes flat across the front (held), and crosses over low
+    swipe_poses = [
+        {"lean": 3, "up": 1, "arm": (32, 36, 38, 30), "back_arm": (55, 38, 58, 46)},
+        {"lean": 4, "up": 2, "arm": (36, 34, 44, 28), "jaw": 1, "back_arm": (56, 38, 59, 44), "squash": (1.03, 0.97)},
+        {"lean": -2, "up": 1, "arm": (16, 32, 4, 31), "jaw": 1, "arm_front": True, "glow": 2},
+        {"lean": -4, "up": 2, "arm": (14, 36, 3, 38), "jaw": 1, "arm_front": True, "glow": 2, "squash": (1.04, 0.97)},
+        {"lean": -3, "up": 2, "arm": (20, 44, 14, 50), "arm_front": True},
+        {"lean": -1, "up": 1, "arm": (18, 44, 12, 52)},
+        {"lean": 0, "up": 0, "arm": (18, 44, 12, 53)},
+    ]
+
+    def swipe_fx(frame, index, pose):
+        if index == 2:
+            boss_swipe_arc(frame, [(14, 24), (10, 25), (6, 27), (3, 29), (1, 31)], False)
+        if index == 3:
+            boss_swipe_arc(frame, [(18, 26), (13, 28), (9, 30), (5, 33), (2, 36), (1, 40)], True)
+            boss_swipe_arc(frame, [(16, 31), (11, 33), (7, 36), (4, 40)], False)
+
+    swipe = timed(boss_frames(swipe_poses, swipe_fx), [0.09, 0.09, 0.05, 0.14, 0.09, 0.08, 0.1])
 
     # area-attack wind-up: crouch, both arms spread, orb grows, veins and ring brighten
     windup = []
@@ -1162,6 +1912,8 @@ def boss_animations():
         (2, (16, 44, 6, 47), (56, 40, 58, 47), 4, 2, 18),
         (3, (16, 43, 5, 44), (56, 39, 58, 44), 6, 3, 24),
         (3, (16, 42, 5, 42), (56, 38, 58, 42), 8, 3, 29),
+        (4, (16, 42, 5, 41), (56, 38, 58, 41), 9, 3, 30),
+        (3, (16, 42, 5, 42), (56, 38, 58, 42), 8, 3, 31),
     ]
     for up, arm, back_arm, orb, glow, ring in windup_steps:
         frame = Frame(64)
@@ -1169,38 +1921,106 @@ def boss_animations():
         boss_area_orb(frame, 38, 9, orb)
         boss_ground_ring(frame, ring, BOSS_GLOW_HOT if glow >= 3 else BOSS_GLOW)
         windup.append(finish(frame))
+    windup = timed(windup, [0.15, 0.15, 0.15, 0.15, 0.12, 0.12])
 
-    # hurt: white flash then red tint, recoiling to the right (away from the party)
+    # hurt: white flash, red tint, then half-red while settling (recoils right, away from the party)
     hurt = []
-    for ramp, back in [(FLASH_RAMP, 2), (RED_RAMP, 3)]:
+    for ramp, back, amount in [(FLASH_RAMP, 2, 1.0), (RED_RAMP, 3, 1.0), (RED_RAMP, 1, 0.4)]:
         frame = Frame(64)
-        draw_boss(frame, {"jaw": 1})
-        body = ramp_recolour(shift(frame.body, back, 0), ramp)
+        draw_boss(frame, {"jaw": 1, "lean": 1})
+        moved = shift(frame.body, back, 0)
+        if amount >= 1.0:
+            body = ramp_recolour(moved, ramp)
+        else:
+            body = tint(moved, ramp[1], amount)
         hurt.append(add_outline(body))
+    hurt = timed(hurt, [0.05, 0.08, 0.1])
 
-    # death: stagger, then the body slumps and melts into a pool of blood, then dissolves
+    # Stagger (a burst of damage stuns it): knocked back, head snaps up,
+    # sways dazed with the arms hanging, then shakes it off
+    stagger_poses = [
+        {"lean": 6, "up": -2, "jaw": 1, "glow": 0, "arm": (26, 38, 26, 48), "back_arm": (57, 44, 60, 54), "squash": (0.94, 1.06)},
+        {"lean": 4, "up": 2, "jaw": 1, "glow": 0, "arm": (22, 46, 18, 55), "back_arm": (55, 46, 56, 55)},
+        {"lean": 2, "up": 3, "jaw": 1, "glow": 0, "arm": (20, 46, 16, 55), "back_arm": (54, 46, 55, 55)},
+        {"lean": 4, "up": 3, "jaw": 0, "glow": 0, "arm": (22, 46, 18, 55), "back_arm": (55, 46, 56, 55)},
+        {"lean": 2, "up": 2, "jaw": 0, "glow": 1, "arm": (20, 45, 15, 54)},
+        {"lean": 0, "up": 0, "glow": 1},
+    ]
+    stagger = timed(boss_frames(stagger_poses), [0.06, 0.12, 0.16, 0.16, 0.12, 0.1])
+
+    # Transform (phase / pattern switch): curls up, veins blaze, then flings the
+    # arms wide with a roar and a ring of blood light
+    transform_poses = [
+        {"up": 3, "lean": 1, "glow": 2, "arm": (24, 40, 22, 34), "back_arm": (50, 40, 46, 34), "squash": (1.04, 0.96)},
+        {"up": 5, "lean": 2, "glow": 3, "arm": (26, 40, 26, 32), "back_arm": (50, 40, 44, 32), "squash": (1.06, 0.93)},
+        {"up": 5, "lean": 2, "glow": 3, "arm": (26, 40, 26, 32), "back_arm": (50, 40, 44, 32), "squash": (1.06, 0.93)},
+        {"up": -2, "lean": -1, "glow": 3, "jaw": 1, "arm": (14, 28, 4, 20), "back_arm": (56, 28, 60, 18), "squash": (0.96, 1.05)},
+        {"up": -2, "lean": -1, "glow": 3, "jaw": 1, "arm": (14, 28, 4, 20), "back_arm": (56, 28, 60, 18)},
+        {"up": 0, "lean": 0, "glow": 2, "jaw": 1, "arm": (16, 36, 8, 34), "back_arm": (55, 34, 58, 30)},
+        {"up": 1, "lean": 0, "glow": 2, "arm": (18, 42, 12, 50)},
+        {"up": 0, "glow": 1},
+    ]
+
+    def transform_fx(frame, index, pose):
+        if index in (1, 2):
+            for x, y in ((30, 30), (36, 36), (44, 32), (40, 42)):
+                frame.fx_px(x + index, y, BOSS_GLOW_HOT)
+        if index == 3:
+            boss_aura(frame, 22, True)
+            boss_roar_lines(frame, 3)
+        if index == 4:
+            boss_aura(frame, 28, False)
+            boss_roar_lines(frame, 2)
+        if index == 5:
+            boss_aura(frame, 31, False)
+
+    transform = timed(boss_frames(transform_poses, transform_fx), [0.1, 0.12, 0.1, 0.08, 0.14, 0.1, 0.1, 0.1])
+
+    # Spawn / roar intro: rises out of a crouch, throws the arms wide, roars, settles
+    spawn_poses = [
+        {"up": 8, "lean": 2, "glow": 0, "arm": (20, 50, 14, 56), "back_arm": (52, 50, 50, 56), "squash": (1.08, 0.88)},
+        {"up": 6, "lean": 1, "glow": 1, "arm": (20, 48, 14, 55), "back_arm": (52, 48, 50, 55), "squash": (1.05, 0.93)},
+        {"up": 2, "lean": 0, "glow": 2, "arm": (18, 42, 12, 50), "squash": (0.97, 1.03)},
+        {"up": -2, "lean": 2, "glow": 3, "jaw": 1, "arm": (16, 30, 6, 22), "back_arm": (56, 30, 60, 20), "squash": (0.95, 1.05)},
+        {"up": -2, "lean": 2, "glow": 3, "jaw": 1, "arm": (16, 30, 6, 22), "back_arm": (56, 30, 60, 20)},
+        {"up": -1, "lean": 1, "glow": 3, "jaw": 1, "arm": (16, 32, 6, 24), "back_arm": (56, 32, 60, 22)},
+        {"up": 1, "lean": 0, "glow": 2, "arm": (18, 42, 12, 50)},
+        {"up": 0, "glow": 1},
+    ]
+
+    def spawn_fx(frame, index, pose):
+        if index == 0:
+            boss_dust(frame, 8)
+        if index in (3, 4, 5):
+            boss_roar_lines(frame, 4 - (index - 3))
+        if index == 4:
+            boss_aura(frame, 26, True)
+
+    spawn = timed(boss_frames(spawn_poses, spawn_fx), [0.14, 0.1, 0.08, 0.1, 0.3, 0.2, 0.12, 0.14])
+
+    # death: reels back, knees buckle, slumps forward, the body sinks and melts
+    # into a pool of blood until only the bone mask and horns are left in it.
+    # Every frame is solid (no dither noise).
     death = []
     death_steps = [
-        # (squash height, widen, pool width, dissolve amount)
-        (1.00, 1.00, 0, 0.0),
-        (0.86, 1.04, 10, 0.0),
-        (0.70, 1.10, 18, 0.0),
-        (0.52, 1.16, 24, 0.0),
-        (0.40, 1.20, 27, 0.45),
-        (0.28, 1.22, 29, 0.8),
+        # (pose, squash height, widen, pool width, veins)
+        ({"lean": 3, "up": -1, "jaw": 1, "glow": 2}, 1.00, 1.00, 0),
+        ({"lean": 1, "up": 4, "jaw": 1, "glow": 1, "arm": (20, 48, 16, 56)}, 0.94, 1.02, 6),
+        ({"lean": -2, "up": 7, "jaw": 1, "glow": 1, "arm": (16, 50, 10, 57)}, 0.86, 1.05, 12),
+        ({"lean": -3, "up": 9, "jaw": 1, "glow": 0, "arm": (16, 52, 8, 58)}, 0.72, 1.10, 18),
+        ({"lean": -3, "up": 9, "jaw": 1, "glow": 0, "arm": (16, 52, 8, 58)}, 0.56, 1.16, 23),
+        ({"lean": -3, "up": 9, "jaw": 1, "glow": 0, "arm": (16, 52, 8, 58)}, 0.42, 1.2, 27),
+        ({"lean": -3, "up": 9, "jaw": 1, "glow": 0, "arm": (16, 52, 8, 58)}, 0.30, 1.22, 29),
+        ({"lean": -3, "up": 9, "jaw": 1, "glow": 0, "arm": (16, 52, 8, 58)}, 0.22, 1.22, 30),
     ]
-    for index, (height, widen, pool, dissolve) in enumerate(death_steps):
+    for index, (pose, height, widen, pool) in enumerate(death_steps):
         frame = Frame(64)
-        draw_boss(frame, {"lean": 2 if index == 0 else 0, "jaw": 1, "glow": 0 if index > 2 else 1})
+        draw_boss(frame, pose)
         body = frame.body
         if height < 1.0:
-            box = body.getbbox()
-            part = body.crop(box)
-            new_w = int(part.size[0] * widen)
-            new_h = max(1, int(part.size[1] * height))
-            part = part.resize((new_w, new_h), Image.NEAREST)
-            body = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-            body.paste(part, (32 - new_w // 2, BOSS_GROUND + 1 - new_h), part)
+            body = boss_squash(body, widen, height)
+        if index >= 4:
+            body = tint(body, BOSS_FLESH_DARK, 0.25 + 0.1 * (index - 4))
         if pool:
             pool_layer = Frame(64)
             pool_layer.ellipse(32 - pool, BOSS_GROUND - 2, 32 + pool, BOSS_GROUND + 2, BOSS_FLESH_DARK)
@@ -1208,15 +2028,24 @@ def boss_animations():
             pool_layer.body.alpha_composite(body)
             body = pool_layer.body
         image = add_outline(body)
-        if dissolve > 0:
-            image = dissolve_image(image, dissolve, index)
+        if index in (1, 2):
+            for x, y in ((24, 30), (40, 34)):
+                fx = Frame(64)
+                fx.fx_px(x, y - index * 2, BOSS_GLOW)
+                image.alpha_composite(fx.fx)
         death.append(image)
+    death = timed(death, [0.1, 0.12, 0.12, 0.1, 0.1, 0.12, 0.14, 0.6])
 
     return {
         "idle": idle,
+        "idleEnraged": idle_enraged,
         "attack": attack,
+        "swipe": swipe,
         "areaWindup": windup,
         "hurt": hurt,
+        "stagger": stagger,
+        "transform": transform,
+        "spawn": spawn,
         "death": death,
     }
 
@@ -1240,8 +2069,10 @@ def dissolve_image(image, amount, seed):
 # Writing sheets, json, portraits, manifest and preview
 # ---------------------------------------------------------------------------
 
+# Default speed for animations without their own per-frame timing
 ANIMATION_FPS = {"idle": 5, "attack": 10, "areaWindup": 6, "hurt": 10, "death": 8}
-ANIMATION_LOOPS = {"idle": True, "attack": False, "areaWindup": False, "hurt": False, "death": False}
+# Animations that loop; every other animation plays once and holds its last frame
+LOOPING = ["idle", "idleEnraged", "move", "return", "channel"]
 
 DRAWERS = {
     "tank": tank_animations,
@@ -1256,13 +2087,21 @@ def save_character(name, animations, frame_size, facing, purpose, manifest):
     frames = []
     table = {}
     for animation in order:
-        table[animation] = {
+        animation_frames = animations[animation]
+        count = len(animation_frames)
+        entry = {
             "start": len(frames),
-            "count": len(animations[animation]),
-            "fps": ANIMATION_FPS[animation],
-            "loop": ANIMATION_LOOPS[animation],
+            "count": count,
+            "fps": ANIMATION_FPS.get(animation, 10),
+            "loop": animation in LOOPING,
         }
-        frames.extend(animations[animation])
+        # Per-frame timing (seconds). fps is kept as the average, for older readers.
+        durations = getattr(animation_frames, "durations", None)
+        if durations:
+            entry["durations"] = [round(d, 3) for d in durations]
+            entry["fps"] = round(count / sum(durations), 2)
+        table[animation] = entry
+        frames.extend(animation_frames)
 
     sheet = Image.new("RGBA", (frame_size * len(frames), frame_size), (0, 0, 0, 0))
     for index, image in enumerate(frames):
@@ -1346,7 +2185,7 @@ SHEETS.forEach(function (sheet) {
         canvas.width = sheet.size * SCALE;
         canvas.height = sheet.size * SCALE;
         box.appendChild(canvas);
-        box.appendChild(document.createTextNode(name + " (" + anim.count + " @ " + anim.fps + "fps)"));
+        box.appendChild(document.createTextNode(name + " (" + anim.count + " frames" + (anim.loop ? ", loop" : "") + ")"));
         row.appendChild(box);
         players.push({ canvas: canvas, image: image, sheet: sheet, anim: anim });
     });
@@ -1362,10 +2201,23 @@ function tick(time) {
         var ctx = p.canvas.getContext("2d");
         ctx.imageSmoothingEnabled = false;
         ctx.clearRect(0, 0, p.canvas.width, p.canvas.height);
-        // non-looping animations hold their last frame for a moment, then replay
-        var length = p.anim.count + (p.anim.loop ? 0 : 4);
-        var step = Math.floor(time / 1000 * p.anim.fps) % length;
-        var frame = p.anim.start + Math.min(step, p.anim.count - 1);
+        // per-frame timing when the animation has "durations"; non-looping
+        // animations hold their last frame for half a second, then replay
+        var durations = p.anim.durations;
+        if (!durations) {
+            durations = [];
+            for (var i = 0; i < p.anim.count; i++) durations.push(1 / p.anim.fps);
+        }
+        var total = 0;
+        durations.forEach(function (d) { total += d; });
+        var cycle = total + (p.anim.loop ? 0 : 0.5);
+        var t = (time / 1000) % cycle;
+        var index = p.anim.count - 1;
+        for (var k = 0; k < durations.length; k++) {
+            t -= durations[k];
+            if (t < 0) { index = k; break; }
+        }
+        var frame = p.anim.start + index;
         var s = p.sheet.size;
         ctx.drawImage(p.image, frame * s, 0, s, s, 0, 0, s * SCALE, s * SCALE);
     });
