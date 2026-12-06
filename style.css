@@ -1,0 +1,721 @@
+/* Bloodline - simple dark game UI */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #15171c;
+    color: #e3e5ea;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+h1, h2, h3 {
+    margin: 0.6em 0 0.4em 0;
+    font-weight: 600;
+}
+
+h1 { font-size: 28px; }
+h2 { font-size: 18px; color: #b8bcc8; }
+h3 { font-size: 14px; color: #8a8f9c; }
+
+main {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 20px 20px 20px;
+}
+
+/* ---------- Top bar ---------- */
+
+#top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background: #1d2027;
+    border-bottom: 1px solid #2c3039;
+}
+
+.game-name {
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #d9534f;
+}
+
+.top-stats span {
+    margin-left: 20px;
+}
+
+#gold-value {
+    color: #f2d544;
+}
+
+/* ---------- Screens ---------- */
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+#screen-title {
+    max-width: 640px;
+    margin: 60px auto;
+    text-align: center;
+}
+
+#screen-title h1 {
+    font-size: 48px;
+    color: #d9534f;
+}
+
+.premise {
+    color: #b8bcc8;
+    margin-bottom: 30px;
+}
+
+#screen-end {
+    text-align: center;
+    margin-top: 60px;
+}
+
+/* ---------- Buttons and inputs ---------- */
+
+button {
+    background: #2c3140;
+    color: #e3e5ea;
+    border: 1px solid #3d4354;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    background: #383f52;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.big-button {
+    padding: 10px 28px;
+    font-size: 17px;
+    margin-top: 16px;
+    background: #3a4a7a;
+    border-color: #4f62a0;
+}
+
+.big-button:hover:not(:disabled) {
+    background: #475a92;
+}
+
+select {
+    background: #22252d;
+    color: #e3e5ea;
+    border: 1px solid #3d4354;
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-size: 14px;
+}
+
+.gold-line strong {
+    color: #f2d544;
+}
+
+.hint {
+    color: #8a8f9c;
+    font-size: 13px;
+}
+
+/* ---------- Fight screen ---------- */
+
+.fight-layout {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+    align-items: flex-start;
+}
+
+.fight-main {
+    flex: 1;
+    min-width: 0;
+}
+
+#battle-canvas {
+    display: block;
+    image-rendering: pixelated;     /* keep pixel art sharp when the canvas is scaled */
+    width: 100%;
+    height: auto;
+    background: #0e1014;
+    border: 1px solid #2c3039;
+    border-radius: 4px;
+}
+
+.speed-buttons {
+    margin-top: 8px;
+}
+
+.speed-buttons span {
+    color: #8a8f9c;
+    margin-right: 6px;
+}
+
+.speed-button.selected {
+    background: #4f62a0;
+    border-color: #6b80c4;
+}
+
+.fight-sidebar {
+    width: 280px;
+    flex-shrink: 0;
+}
+
+.fight-sidebar h2 {
+    margin-top: 0;
+}
+
+/* ---------- Creature cards ---------- */
+
+.card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.card-list.card-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.card-row .creature-card {
+    width: 260px;
+}
+
+.creature-card {
+    position: relative;
+    background: #1f222a;
+    border: 1px solid #2c3039;
+    border-radius: 5px;
+    padding: 8px 10px 8px 16px;
+    font-size: 13px;
+}
+
+.creature-card .stripe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    border-radius: 5px 0 0 5px;
+}
+
+.creature-card .card-name {
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.creature-card .card-describe {
+    color: #b8bcc8;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+}
+
+.creature-card .card-abilities {
+    color: #9ec3ff;
+}
+
+.creature-card .ability-icon {
+    width: 16px;
+    height: 16px;
+    vertical-align: -3px;
+    margin-right: 3px;
+    image-rendering: pixelated;
+}
+
+.creature-card .card-meta {
+    color: #8a8f9c;
+}
+
+.creature-card.dead {
+    opacity: 0.45;
+}
+
+.creature-card.selectable {
+    cursor: pointer;
+}
+
+.creature-card.selectable:hover {
+    border-color: #6b80c4;
+}
+
+.creature-card.selected {
+    border-color: #f2d544;
+    box-shadow: 0 0 0 1px #f2d544;
+}
+
+/* ---------- Results ---------- */
+
+table.results {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+}
+
+table.results th,
+table.results td {
+    border-bottom: 1px solid #2c3039;
+    padding: 6px 8px;
+    text-align: right;
+}
+
+table.results th:first-child,
+table.results td:first-child,
+table.results th:nth-child(2),
+table.results td:nth-child(2) {
+    text-align: left;
+}
+
+table.results th {
+    color: #8a8f9c;
+    font-weight: 600;
+}
+
+table.results tr.dead td {
+    color: #7a7f8c;
+}
+
+.role-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.won-title { color: #3ddc84; }
+.lost-title { color: #ff6b6b; }
+
+.change-list {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.change-list li {
+    margin-bottom: 3px;
+}
+
+.change-list.empty {
+    color: #8a8f9c;
+    list-style: none;
+    padding-left: 0;
+}
+
+/* ---------- Breeding slots ---------- */
+
+#breeding-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.breed-slot {
+    width: 300px;
+    background: #1a1d24;
+    border: 1px dashed #3d4354;
+    border-radius: 6px;
+    padding: 10px 12px;
+}
+
+.breed-slot.active-slot {
+    border-color: #6b80c4;
+    border-style: solid;
+}
+
+.breed-slot.filled {
+    border-style: solid;
+}
+
+.breed-slot h3 {
+    margin-top: 0;
+}
+
+.breed-slot label {
+    display: block;
+    margin: 4px 0;
+}
+
+.breed-slot select {
+    width: 100%;
+}
+
+.breed-slot .cost {
+    margin: 8px 0;
+    color: #f2d544;
+}
+
+.breed-slot .change-list {
+    font-size: 13px;
+    margin: 6px 0;
+}
+
+/* ---------- Log ---------- */
+
+footer {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 20px 20px 20px;
+}
+
+#event-log {
+    list-style: none;
+    margin: 0;
+    padding: 6px 10px;
+    max-height: 110px;
+    overflow-y: auto;
+    background: #1a1d24;
+    border: 1px solid #2c3039;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #9aa0ad;
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 1000px) {
+    .fight-layout {
+        flex-direction: column;
+    }
+
+    .fight-sidebar {
+        width: 100%;
+    }
+}
+
+/* ---------- Ported systems: skills, genetic traits, upgrades, preview, history ---------- */
+
+.creature-card .card-skills {
+    color: #ffcf8a;
+}
+
+.card-genes {
+    margin-top: 2px;
+}
+
+.gene-chip {
+    display: inline-block;
+    font-size: 11px;
+    padding: 0 5px;
+    margin: 1px 3px 1px 0;
+    border-radius: 3px;
+    border: 1px solid #3d4354;
+}
+
+.gene-chip.common { color: #cfd6e4; }
+.gene-chip.uncommon { color: #8fd18f; border-color: #3f6b46; }
+.gene-chip.rare { color: #c7a3ff; border-color: #5b4a86; }
+.gene-chip.hidden-gene { color: #8a8f9c; border-style: dashed; }
+
+.upgrade-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.skill-row {
+    margin: 4px 0;
+}
+
+.skill-row.unlocked button {
+    border-color: #3f6b46;
+}
+
+.strategy-label, .surge-label {
+    display: block;
+    margin-top: 6px;
+}
+
+.preview {
+    margin: 8px 0;
+    padding: 6px 8px;
+    background: #191c23;
+    border: 1px solid #2c3039;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.preview-title {
+    font-weight: 600;
+    color: #b8bcc8;
+}
+
+.preview .warning {
+    color: #f2c744;
+}
+
+#suggest-button {
+    margin-bottom: 8px;
+}
+
+.history-box {
+    margin-top: 18px;
+}
+
+ul.history {
+    padding-left: 18px;
+    font-size: 13px;
+}
+
+ul.history li.won { color: #9ee7a8; }
+ul.history li.lost { color: #ff9b9b; }
+
+#continue-button {
+    margin-left: 8px;
+}
+
+/* ---------- Live feed ---------- */
+
+.feed {
+    list-style: none;
+    margin: 0 0 8px 0;
+    padding: 6px 8px;
+    min-height: 60px;
+    background: #191c23;
+    border: 1px solid #2c3039;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.feed li {
+    padding: 2px 0;
+    animation: feed-in 0.35s ease-out;
+}
+
+.feed .feed-time {
+    color: #6b7080;
+}
+
+.feed .feed-boss { color: #ff9b8a; }
+.feed .feed-party { color: #9ee7a8; }
+.feed .feed-phase { color: #ffd27a; font-weight: 600; }
+.feed .feed-death { color: #ff6b6b; font-weight: 600; }
+
+@keyframes feed-in {
+    from { opacity: 0; transform: translateX(-6px); background: #2c3140; }
+    to { opacity: 1; transform: translateX(0); background: transparent; }
+}
+
+/* ---------- Commands, tabs, scouting, rewards ---------- */
+
+.small-button {
+    margin-left: 12px;
+    padding: 2px 8px;
+    font-size: 12px;
+}
+
+.command-spacer {
+    margin-left: 18px;
+}
+
+.command-button.command-active {
+    background: #2f6b3d;
+    border-color: #7dff9b;
+    color: #ffffff;
+}
+
+.tabs {
+    margin: 16px 0 4px 0;
+    border-bottom: 1px solid #2c3039;
+}
+
+.tab-button {
+    border-radius: 4px 4px 0 0;
+    margin-right: 4px;
+}
+
+.tab-button.selected {
+    background: #3a4a7a;
+    color: #ffffff;
+}
+
+.scout {
+    margin: 10px 0;
+    padding: 8px 12px;
+    background: #1d1720;
+    border: 1px solid #4a2f3a;
+    border-radius: 4px;
+}
+
+.scout-title {
+    font-weight: 600;
+    color: #ff9b8a;
+}
+
+.scout-list {
+    margin: 4px 0 0 0;
+    padding-left: 18px;
+    font-size: 13px;
+}
+
+.scout-list .scout-apex { color: #ff5a5a; font-weight: 600; }
+.scout-list .scout-new { color: #ffd27a; }
+
+.reward-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.reward-card {
+    width: 220px;
+    min-height: 90px;
+    text-align: left;
+    padding: 10px;
+    background: #1f2430;
+    border: 1px solid #3a4a7a;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.1s;
+}
+
+.reward-card:hover {
+    transform: translateY(-3px);
+    border-color: #ffd27a;
+}
+
+.reward-title {
+    font-weight: 600;
+    color: #ffd27a;
+    margin-bottom: 4px;
+}
+
+.reward-text {
+    font-size: 12px;
+    color: #b8bcc8;
+}
+
+/* ---------- Chromosome bars, boss evolution view, arms-race charts ---------- */
+
+.chromosome {
+    display: flex;
+    gap: 2px;
+    margin: 4px 0;
+}
+
+.gene-block {
+    display: inline-block;
+    width: 14px;
+    height: 12px;
+    border-radius: 2px;
+    border-bottom: 3px solid transparent;
+}
+
+.chromosome.small .gene-block {
+    width: 6px;
+    height: 12px;
+    border-radius: 1px;
+}
+
+.gene-block.src-a { border-bottom-color: #5aa0ff; }
+.gene-block.src-b { border-bottom-color: #ff9f43; }
+
+.gene-block.mutated {
+    outline: 2px solid #ffe14d;
+    outline-offset: 0;
+    animation: gene-flash 1.2s ease-in-out 3;
+}
+
+@keyframes gene-flash {
+    0%, 100% { box-shadow: 0 0 0 rgba(255, 225, 77, 0); }
+    50% { box-shadow: 0 0 8px rgba(255, 225, 77, 0.9); }
+}
+
+.chromosome-legend {
+    font-size: 11px;
+    color: #9aa0ae;
+    margin: 6px 0 12px 0;
+}
+
+.chromosome-legend span { margin-right: 10px; }
+.legend-a { border-bottom: 3px solid #5aa0ff; }
+.legend-b { border-bottom: 3px solid #ff9f43; }
+.legend-m { outline: 2px solid #ffe14d; padding: 0 3px; }
+
+.origin-line {
+    font-size: 11px;
+    color: #9aa0ae;
+}
+
+.evo-heading {
+    font-weight: 600;
+    color: #b8bcc8;
+    margin: 10px 0 6px 0;
+}
+
+.evo-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.evo-card {
+    width: 190px;
+    padding: 8px;
+    background: #191c23;
+    border: 1px solid #2c3039;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+.evo-card.status-elite { border-color: #ffd27a; }
+.evo-card.status-culled { opacity: 0.45; }
+.evo-card.status-child { border-color: #3a4a7a; }
+
+.evo-title { font-weight: 600; }
+.evo-status { color: #9aa0ae; }
+.status-elite .evo-status { color: #ffd27a; }
+.status-culled .evo-status { color: #ff8a8a; }
+.evo-number { color: #9aa0ae; font-size: 11px; }
+.evo-traits { color: #c7a3ff; font-size: 11px; }
+
+.fitness-bar {
+    height: 6px;
+    background: #262a35;
+    border-radius: 3px;
+    margin: 4px 0 2px 0;
+}
+
+.fitness-fill {
+    height: 100%;
+    background: #ff6b6b;
+    border-radius: 3px;
+}
+
+canvas.chart {
+    display: block;
+    max-width: 100%;
+    margin-bottom: 8px;
+    border: 1px solid #2c3039;
+    border-radius: 4px;
+}
+
+/* Trait and skill icons (16x16 pixel art, drawn bigger without blurring) */
+.trait-icon { width: 16px; height: 16px; image-rendering: pixelated; vertical-align: -3px; margin-right: 4px; }
+.skill-row .trait-icon { width: 24px; height: 24px; vertical-align: middle; margin-right: 8px; }
+.skill-chip, .boss-chip { display: inline-flex; align-items: center; margin-right: 8px; white-space: nowrap; }
+.gene-chip { display: inline-flex; align-items: center; }
+.scout-title { display: flex; align-items: center; gap: 10px; }
+.scout-portrait { width: 64px; height: 64px; image-rendering: pixelated; }
+
+/* Retire / Recall / Dismiss buttons on cards */
+.card-actions { display: flex; gap: 6px; margin-top: 8px; }
+.card-action { font-size: 12px; padding: 3px 8px; }
+.reserve-hint { margin-top: 0; }

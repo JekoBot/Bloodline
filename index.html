@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bloodline</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top bar: always visible -->
+    <header id="top-bar">
+        <div class="game-name">Bloodline</div>
+        <div class="top-stats">
+            <span>Level <strong id="level-value">1</strong></span>
+            <span>Gold <strong id="gold-value">0</strong></span>
+            <span>Best <strong id="best-value">0</strong></span>
+            <button id="sound-button" class="small-button" title="Press M to mute">Sound: on</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- TITLE SCREEN -->
+        <section id="screen-title" class="screen">
+            <h1>Bloodline</h1>
+            <p class="premise">
+                You cannot control your party in battle. Instead, you breed them.
+                Between fights, pair up the creatures who survived, pay gold to raise
+                their children, and watch their traits and roles drift with every
+                generation. The boss is breeding too: it keeps a population of attack
+                patterns, studies how your party fought, and evolves new ones to beat you.
+                It is an endless boss rush: every level the boss grows stronger and
+                learns new skills. Spend gold to raise your traits' caps and unlock
+                skills, and see how far your bloodline can go.
+            </p>
+            <button id="start-button" class="big-button">New run</button>
+            <button id="continue-button" class="big-button">Continue run</button>
+        </section>
+
+        <!-- FIGHT SCREEN -->
+        <section id="screen-fight" class="screen">
+            <div class="fight-layout">
+                <div class="fight-main">
+                    <canvas id="battle-canvas"></canvas>
+                    <div class="speed-buttons">
+                        <span>Speed:</span>
+                        <button class="speed-button" data-speed="1">1x</button>
+                        <button class="speed-button" data-speed="2">2x</button>
+                        <button class="speed-button" data-speed="4">4x</button>
+                        <span class="command-spacer" id="command-label">Commands:</span>
+                        <button id="command-fallBack" class="command-button">Fall back [1]</button>
+                        <button id="command-focus" class="command-button">Focus [2]</button>
+                    </div>
+                </div>
+                <aside class="fight-sidebar">
+                    <h2>Live feed</h2>
+                    <ul id="fight-feed" class="feed"></ul>
+                    <h2>Your party</h2>
+                    <div id="fight-party-list" class="card-list"></div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- RESULTS SCREEN -->
+        <section id="screen-results" class="screen">
+            <h1 id="results-title">Results</h1>
+            <p id="results-gold" class="gold-line"></p>
+            <h2>Your party</h2>
+            <div id="results-table"></div>
+            <h2>Battle report</h2>
+            <div id="battle-report"></div>
+            <h2>Training and awakening</h2>
+            <div id="training-list"></div>
+            <h2>How the boss adapted</h2>
+            <div id="boss-changes"></div>
+            <h2>Boss evolution</h2>
+            <p class="hint">Selection, crossover and mutation on the boss's 6 attack patterns, from the fight you just saw.</p>
+            <div id="boss-evolution"></div>
+            <button id="results-continue-button" class="big-button">Continue</button>
+        </section>
+
+        <!-- BREEDING SCREEN -->
+        <section id="screen-breeding" class="screen">
+            <h1>Breeding</h1>
+            <p class="gold-line">Gold: <strong id="breeding-gold">0</strong></p>
+            <div id="reward-panel"></div>
+            <div id="scout-panel" class="scout"></div>
+            <button id="next-fight-button" class="big-button">Next fight</button>
+            <div class="tabs">
+                <button class="tab-button" data-tab="tab-breed">Breed</button>
+                <button class="tab-button" data-tab="tab-upgrades">Upgrades</button>
+                <button class="tab-button" data-tab="tab-history">History</button>
+            </div>
+            <div id="tab-breed" class="tab-panel">
+                <p class="hint">
+                    Click two survivor cards (or use the dropdowns) to choose the parents for an empty slot.
+                </p>
+                <h2>Survivors</h2>
+                <div id="breeding-survivors" class="card-list card-row"></div>
+                <h2>Reserve</h2>
+                <p class="hint reserve-hint">Retire a survivor to free a slot for a child. Retired heroes wait here (up to 2):
+                    they can still be parents, can be recalled into an empty slot, and step in if your party is wiped.</p>
+                <div id="breeding-reserve" class="card-list card-row"></div>
+                <h2>Empty slots</h2>
+                <button id="suggest-button">Suggest parents</button>
+                <div id="breeding-slots"></div>
+            </div>
+            <div id="tab-upgrades" class="tab-panel">
+                <h2>Raise trait caps</h2>
+                <p class="hint">Children can never go above a cap. After a win, survivors train toward their caps.</p>
+                <div id="breeding-upgrades" class="upgrade-list"></div>
+                <h2>Class skills</h2>
+                <p class="hint">Unlock a skill, then children of a matching role can gain it by mutation and pass it on. Survivors of a matching role can also awaken it after a win.</p>
+                <div id="breeding-skills"></div>
+            </div>
+            <div id="tab-history" class="tab-panel">
+                <h2>Arms race</h2>
+                <div id="arms-race"></div>
+                <h2>Run history</h2>
+                <div id="history-list"></div>
+            </div>
+        </section>
+
+        <!-- END SCREEN -->
+        <section id="screen-treasure" class="screen">
+            <h1 id="treasure-title">Treasure floor</h1>
+            <p id="treasure-text"></p>
+            <button id="treasure-continue-button" class="big-button">Continue</button>
+        </section>
+        <section id="screen-end" class="screen">
+            <h1 id="end-title">Run over</h1>
+            <p id="end-text"></p>
+            <button id="restart-button" class="big-button">New run</button>
+            <h2>Run history</h2>
+            <div id="end-history"></div>
+        </section>
+    </main>
+
+    <!-- Small event log -->
+    <footer>
+        <h3>Log</h3>
+        <ul id="event-log"></ul>
+    </footer>
+
+    <!-- Scripts: classic tags, order matters -->
+    <script src="js/config.js"></script>
+    <script src="js/random.js"></script>
+    <script src="js/party.js"></script>
+    <script src="js/boss.js"></script>
+    <script src="js/assets_data.js"></script>
+    <script src="js/assets.js"></script>
+    <script src="js/battle.js"></script>
+    <script src="js/bossKit.js"></script>
+    <script src="js/report.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
