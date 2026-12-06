@@ -5,33 +5,149 @@
   "animations": {
     "idle": {
       "start": 0,
-      "count": 4,
-      "fps": 5,
-      "loop": true
+      "count": 6,
+      "fps": 4.84,
+      "loop": true,
+      "durations": [
+        0.26,
+        0.16,
+        0.2,
+        0.26,
+        0.16,
+        0.2
+      ]
+    },
+    "idleEnraged": {
+      "start": 6,
+      "count": 6,
+      "fps": 10.0,
+      "loop": true,
+      "durations": [
+        0.1,
+        0.08,
+        0.12,
+        0.1,
+        0.08,
+        0.12
+      ]
     },
     "attack": {
-      "start": 4,
-      "count": 4,
-      "fps": 10,
-      "loop": false
+      "start": 12,
+      "count": 8,
+      "fps": 10.53,
+      "loop": false,
+      "durations": [
+        0.1,
+        0.1,
+        0.06,
+        0.14,
+        0.1,
+        0.08,
+        0.08,
+        0.1
+      ]
+    },
+    "swipe": {
+      "start": 20,
+      "count": 7,
+      "fps": 10.94,
+      "loop": false,
+      "durations": [
+        0.09,
+        0.09,
+        0.05,
+        0.14,
+        0.09,
+        0.08,
+        0.1
+      ]
     },
     "areaWindup": {
-      "start": 8,
-      "count": 4,
-      "fps": 6,
-      "loop": false
+      "start": 27,
+      "count": 6,
+      "fps": 7.14,
+      "loop": false,
+      "durations": [
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.12,
+        0.12
+      ]
     },
     "hurt": {
-      "start": 12,
-      "count": 2,
-      "fps": 10,
-      "loop": false
+      "start": 33,
+      "count": 3,
+      "fps": 13.04,
+      "loop": false,
+      "durations": [
+        0.05,
+        0.08,
+        0.1
+      ]
+    },
+    "stagger": {
+      "start": 36,
+      "count": 6,
+      "fps": 8.33,
+      "loop": false,
+      "durations": [
+        0.06,
+        0.12,
+        0.16,
+        0.16,
+        0.12,
+        0.1
+      ]
+    },
+    "transform": {
+      "start": 42,
+      "count": 8,
+      "fps": 9.52,
+      "loop": false,
+      "durations": [
+        0.1,
+        0.12,
+        0.1,
+        0.08,
+        0.14,
+        0.1,
+        0.1,
+        0.1
+      ]
+    },
+    "spawn": {
+      "start": 50,
+      "count": 8,
+      "fps": 6.78,
+      "loop": false,
+      "durations": [
+        0.14,
+        0.1,
+        0.08,
+        0.1,
+        0.3,
+        0.2,
+        0.12,
+        0.14
+      ]
     },
     "death": {
-      "start": 14,
-      "count": 6,
-      "fps": 8,
-      "loop": false
+      "start": 58,
+      "count": 8,
+      "fps": 5.71,
+      "loop": false,
+      "durations": [
+        0.1,
+        0.12,
+        0.12,
+        0.1,
+        0.1,
+        0.12,
+        0.14,
+        0.6
+      ]
     }
   }
 }

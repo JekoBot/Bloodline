@@ -5,27 +5,144 @@
   "animations": {
     "idle": {
       "start": 0,
+      "count": 6,
+      "fps": 5.36,
+      "loop": true,
+      "durations": [
+        0.24,
+        0.14,
+        0.18,
+        0.24,
+        0.14,
+        0.18
+      ]
+    },
+    "move": {
+      "start": 6,
+      "count": 6,
+      "fps": 11.11,
+      "loop": true,
+      "durations": [
+        0.09,
+        0.09,
+        0.09,
+        0.09,
+        0.09,
+        0.09
+      ]
+    },
+    "return": {
+      "start": 12,
       "count": 4,
-      "fps": 5,
-      "loop": true
+      "fps": 10.0,
+      "loop": true,
+      "durations": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ]
     },
     "attack": {
-      "start": 4,
-      "count": 4,
-      "fps": 10,
-      "loop": false
+      "start": 16,
+      "count": 7,
+      "fps": 12.28,
+      "loop": false,
+      "durations": [
+        0.08,
+        0.06,
+        0.12,
+        0.07,
+        0.08,
+        0.08,
+        0.08
+      ]
+    },
+    "combo": {
+      "start": 23,
+      "count": 8,
+      "fps": 13.33,
+      "loop": false,
+      "durations": [
+        0.07,
+        0.09,
+        0.05,
+        0.06,
+        0.1,
+        0.07,
+        0.08,
+        0.08
+      ]
+    },
+    "crit": {
+      "start": 31,
+      "count": 8,
+      "fps": 10.96,
+      "loop": false,
+      "durations": [
+        0.1,
+        0.07,
+        0.05,
+        0.16,
+        0.09,
+        0.08,
+        0.08,
+        0.1
+      ]
     },
     "hurt": {
-      "start": 8,
-      "count": 2,
-      "fps": 10,
-      "loop": false
+      "start": 39,
+      "count": 3,
+      "fps": 13.04,
+      "loop": false,
+      "durations": [
+        0.05,
+        0.08,
+        0.1
+      ]
     },
     "death": {
-      "start": 10,
-      "count": 4,
-      "fps": 8,
-      "loop": false
+      "start": 42,
+      "count": 7,
+      "fps": 7.14,
+      "loop": false,
+      "durations": [
+        0.07,
+        0.09,
+        0.1,
+        0.07,
+        0.07,
+        0.08,
+        0.5
+      ]
+    },
+    "victory": {
+      "start": 49,
+      "count": 6,
+      "fps": 6.74,
+      "loop": false,
+      "durations": [
+        0.08,
+        0.07,
+        0.1,
+        0.08,
+        0.16,
+        0.4
+      ]
+    },
+    "spawn": {
+      "start": 55,
+      "count": 6,
+      "fps": 12.24,
+      "loop": false,
+      "durations": [
+        0.06,
+        0.05,
+        0.1,
+        0.08,
+        0.08,
+        0.12
+      ]
     }
   }
 }

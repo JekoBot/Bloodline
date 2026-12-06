@@ -15,27 +15,140 @@ BL.ASSET_DATA = {
       "animations": {
         "idle": {
           "start": 0,
+          "count": 6,
+          "fps": 5.36,
+          "loop": true,
+          "durations": [
+            0.24,
+            0.14,
+            0.18,
+            0.24,
+            0.14,
+            0.18
+          ]
+        },
+        "move": {
+          "start": 6,
+          "count": 6,
+          "fps": 10.0,
+          "loop": true,
+          "durations": [
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "return": {
+          "start": 12,
           "count": 4,
-          "fps": 5,
-          "loop": true
+          "fps": 9.09,
+          "loop": true,
+          "durations": [
+            0.11,
+            0.11,
+            0.11,
+            0.11
+          ]
         },
         "attack": {
-          "start": 4,
-          "count": 4,
-          "fps": 10,
-          "loop": false
+          "start": 16,
+          "count": 6,
+          "fps": 11.32,
+          "loop": false,
+          "durations": [
+            0.08,
+            0.07,
+            0.12,
+            0.08,
+            0.08,
+            0.1
+          ]
+        },
+        "crit": {
+          "start": 22,
+          "count": 8,
+          "fps": 11.27,
+          "loop": false,
+          "durations": [
+            0.08,
+            0.08,
+            0.05,
+            0.15,
+            0.09,
+            0.08,
+            0.08,
+            0.1
+          ]
+        },
+        "block": {
+          "start": 30,
+          "count": 5,
+          "fps": 11.11,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.1,
+            0.12,
+            0.08,
+            0.1
+          ]
         },
         "hurt": {
-          "start": 8,
-          "count": 2,
-          "fps": 10,
-          "loop": false
+          "start": 35,
+          "count": 3,
+          "fps": 13.04,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.08,
+            0.1
+          ]
         },
         "death": {
-          "start": 10,
-          "count": 4,
-          "fps": 8,
-          "loop": false
+          "start": 38,
+          "count": 7,
+          "fps": 6.25,
+          "loop": false,
+          "durations": [
+            0.08,
+            0.12,
+            0.12,
+            0.14,
+            0.08,
+            0.08,
+            0.5
+          ]
+        },
+        "victory": {
+          "start": 45,
+          "count": 6,
+          "fps": 6.74,
+          "loop": false,
+          "durations": [
+            0.08,
+            0.07,
+            0.1,
+            0.08,
+            0.16,
+            0.4
+          ]
+        },
+        "spawn": {
+          "start": 51,
+          "count": 6,
+          "fps": 12.24,
+          "loop": false,
+          "durations": [
+            0.06,
+            0.05,
+            0.1,
+            0.08,
+            0.08,
+            0.12
+          ]
         }
       },
       "portrait": "assets/sprites/tank.png"
@@ -48,27 +161,144 @@ BL.ASSET_DATA = {
       "animations": {
         "idle": {
           "start": 0,
+          "count": 6,
+          "fps": 5.36,
+          "loop": true,
+          "durations": [
+            0.24,
+            0.14,
+            0.18,
+            0.24,
+            0.14,
+            0.18
+          ]
+        },
+        "move": {
+          "start": 6,
+          "count": 6,
+          "fps": 11.11,
+          "loop": true,
+          "durations": [
+            0.09,
+            0.09,
+            0.09,
+            0.09,
+            0.09,
+            0.09
+          ]
+        },
+        "return": {
+          "start": 12,
           "count": 4,
-          "fps": 5,
-          "loop": true
+          "fps": 10.0,
+          "loop": true,
+          "durations": [
+            0.1,
+            0.1,
+            0.1,
+            0.1
+          ]
         },
         "attack": {
-          "start": 4,
-          "count": 4,
-          "fps": 10,
-          "loop": false
+          "start": 16,
+          "count": 7,
+          "fps": 12.28,
+          "loop": false,
+          "durations": [
+            0.08,
+            0.06,
+            0.12,
+            0.07,
+            0.08,
+            0.08,
+            0.08
+          ]
+        },
+        "combo": {
+          "start": 23,
+          "count": 8,
+          "fps": 13.33,
+          "loop": false,
+          "durations": [
+            0.07,
+            0.09,
+            0.05,
+            0.06,
+            0.1,
+            0.07,
+            0.08,
+            0.08
+          ]
+        },
+        "crit": {
+          "start": 31,
+          "count": 8,
+          "fps": 10.96,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.07,
+            0.05,
+            0.16,
+            0.09,
+            0.08,
+            0.08,
+            0.1
+          ]
         },
         "hurt": {
-          "start": 8,
-          "count": 2,
-          "fps": 10,
-          "loop": false
+          "start": 39,
+          "count": 3,
+          "fps": 13.04,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.08,
+            0.1
+          ]
         },
         "death": {
-          "start": 10,
-          "count": 4,
-          "fps": 8,
-          "loop": false
+          "start": 42,
+          "count": 7,
+          "fps": 7.14,
+          "loop": false,
+          "durations": [
+            0.07,
+            0.09,
+            0.1,
+            0.07,
+            0.07,
+            0.08,
+            0.5
+          ]
+        },
+        "victory": {
+          "start": 49,
+          "count": 6,
+          "fps": 6.74,
+          "loop": false,
+          "durations": [
+            0.08,
+            0.07,
+            0.1,
+            0.08,
+            0.16,
+            0.4
+          ]
+        },
+        "spawn": {
+          "start": 55,
+          "count": 6,
+          "fps": 12.24,
+          "loop": false,
+          "durations": [
+            0.06,
+            0.05,
+            0.1,
+            0.08,
+            0.08,
+            0.12
+          ]
         }
       },
       "portrait": "assets/sprites/warrior.png"
@@ -81,27 +311,141 @@ BL.ASSET_DATA = {
       "animations": {
         "idle": {
           "start": 0,
+          "count": 6,
+          "fps": 5.36,
+          "loop": true,
+          "durations": [
+            0.24,
+            0.14,
+            0.18,
+            0.24,
+            0.14,
+            0.18
+          ]
+        },
+        "move": {
+          "start": 6,
+          "count": 6,
+          "fps": 12.5,
+          "loop": true,
+          "durations": [
+            0.08,
+            0.08,
+            0.08,
+            0.08,
+            0.08,
+            0.08
+          ]
+        },
+        "return": {
+          "start": 12,
           "count": 4,
-          "fps": 5,
-          "loop": true
+          "fps": 11.11,
+          "loop": true,
+          "durations": [
+            0.09,
+            0.09,
+            0.09,
+            0.09
+          ]
         },
         "attack": {
-          "start": 4,
-          "count": 4,
-          "fps": 10,
-          "loop": false
+          "start": 16,
+          "count": 7,
+          "fps": 13.21,
+          "loop": false,
+          "durations": [
+            0.07,
+            0.07,
+            0.12,
+            0.06,
+            0.06,
+            0.07,
+            0.08
+          ]
+        },
+        "quickdraw": {
+          "start": 23,
+          "count": 5,
+          "fps": 18.52,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.05,
+            0.06,
+            0.05,
+            0.06
+          ]
+        },
+        "charged": {
+          "start": 28,
+          "count": 8,
+          "fps": 10.39,
+          "loop": false,
+          "durations": [
+            0.07,
+            0.08,
+            0.1,
+            0.1,
+            0.12,
+            0.12,
+            0.08,
+            0.1
+          ]
         },
         "hurt": {
-          "start": 8,
-          "count": 2,
-          "fps": 10,
-          "loop": false
+          "start": 36,
+          "count": 3,
+          "fps": 13.04,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.08,
+            0.1
+          ]
         },
         "death": {
-          "start": 10,
-          "count": 4,
-          "fps": 8,
-          "loop": false
+          "start": 39,
+          "count": 7,
+          "fps": 6.86,
+          "loop": false,
+          "durations": [
+            0.07,
+            0.08,
+            0.1,
+            0.12,
+            0.07,
+            0.08,
+            0.5
+          ]
+        },
+        "victory": {
+          "start": 46,
+          "count": 6,
+          "fps": 6.74,
+          "loop": false,
+          "durations": [
+            0.08,
+            0.07,
+            0.1,
+            0.08,
+            0.16,
+            0.4
+          ]
+        },
+        "spawn": {
+          "start": 52,
+          "count": 6,
+          "fps": 12.24,
+          "loop": false,
+          "durations": [
+            0.06,
+            0.05,
+            0.1,
+            0.08,
+            0.08,
+            0.12
+          ]
         }
       },
       "portrait": "assets/sprites/archer.png"
@@ -114,27 +458,142 @@ BL.ASSET_DATA = {
       "animations": {
         "idle": {
           "start": 0,
+          "count": 6,
+          "fps": 5.36,
+          "loop": true,
+          "durations": [
+            0.24,
+            0.14,
+            0.18,
+            0.24,
+            0.14,
+            0.18
+          ]
+        },
+        "move": {
+          "start": 6,
+          "count": 6,
+          "fps": 10.0,
+          "loop": true,
+          "durations": [
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "return": {
+          "start": 12,
           "count": 4,
-          "fps": 5,
-          "loop": true
+          "fps": 9.09,
+          "loop": true,
+          "durations": [
+            0.11,
+            0.11,
+            0.11,
+            0.11
+          ]
         },
         "attack": {
-          "start": 4,
-          "count": 4,
-          "fps": 10,
-          "loop": false
+          "start": 16,
+          "count": 7,
+          "fps": 12.07,
+          "loop": false,
+          "durations": [
+            0.08,
+            0.08,
+            0.12,
+            0.07,
+            0.07,
+            0.08,
+            0.08
+          ]
+        },
+        "channel": {
+          "start": 23,
+          "count": 6,
+          "fps": 10.0,
+          "loop": true,
+          "durations": [
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "burst": {
+          "start": 29,
+          "count": 8,
+          "fps": 11.27,
+          "loop": false,
+          "durations": [
+            0.08,
+            0.08,
+            0.08,
+            0.06,
+            0.14,
+            0.09,
+            0.08,
+            0.1
+          ]
         },
         "hurt": {
-          "start": 8,
-          "count": 2,
-          "fps": 10,
-          "loop": false
+          "start": 37,
+          "count": 3,
+          "fps": 13.04,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.08,
+            0.1
+          ]
         },
         "death": {
-          "start": 10,
-          "count": 4,
-          "fps": 8,
-          "loop": false
+          "start": 40,
+          "count": 7,
+          "fps": 6.14,
+          "loop": false,
+          "durations": [
+            0.08,
+            0.12,
+            0.12,
+            0.14,
+            0.1,
+            0.08,
+            0.5
+          ]
+        },
+        "victory": {
+          "start": 47,
+          "count": 6,
+          "fps": 6.74,
+          "loop": false,
+          "durations": [
+            0.08,
+            0.07,
+            0.1,
+            0.08,
+            0.16,
+            0.4
+          ]
+        },
+        "spawn": {
+          "start": 53,
+          "count": 6,
+          "fps": 12.24,
+          "loop": false,
+          "durations": [
+            0.06,
+            0.05,
+            0.1,
+            0.08,
+            0.08,
+            0.12
+          ]
         }
       },
       "portrait": "assets/sprites/healer.png"
@@ -147,33 +606,149 @@ BL.ASSET_DATA = {
       "animations": {
         "idle": {
           "start": 0,
-          "count": 4,
-          "fps": 5,
-          "loop": true
+          "count": 6,
+          "fps": 4.84,
+          "loop": true,
+          "durations": [
+            0.26,
+            0.16,
+            0.2,
+            0.26,
+            0.16,
+            0.2
+          ]
+        },
+        "idleEnraged": {
+          "start": 6,
+          "count": 6,
+          "fps": 10.0,
+          "loop": true,
+          "durations": [
+            0.1,
+            0.08,
+            0.12,
+            0.1,
+            0.08,
+            0.12
+          ]
         },
         "attack": {
-          "start": 4,
-          "count": 4,
-          "fps": 10,
-          "loop": false
+          "start": 12,
+          "count": 8,
+          "fps": 10.53,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.1,
+            0.06,
+            0.14,
+            0.1,
+            0.08,
+            0.08,
+            0.1
+          ]
+        },
+        "swipe": {
+          "start": 20,
+          "count": 7,
+          "fps": 10.94,
+          "loop": false,
+          "durations": [
+            0.09,
+            0.09,
+            0.05,
+            0.14,
+            0.09,
+            0.08,
+            0.1
+          ]
         },
         "areaWindup": {
-          "start": 8,
-          "count": 4,
-          "fps": 6,
-          "loop": false
+          "start": 27,
+          "count": 6,
+          "fps": 7.14,
+          "loop": false,
+          "durations": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.12,
+            0.12
+          ]
         },
         "hurt": {
-          "start": 12,
-          "count": 2,
-          "fps": 10,
-          "loop": false
+          "start": 33,
+          "count": 3,
+          "fps": 13.04,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.08,
+            0.1
+          ]
+        },
+        "stagger": {
+          "start": 36,
+          "count": 6,
+          "fps": 8.33,
+          "loop": false,
+          "durations": [
+            0.06,
+            0.12,
+            0.16,
+            0.16,
+            0.12,
+            0.1
+          ]
+        },
+        "transform": {
+          "start": 42,
+          "count": 8,
+          "fps": 9.52,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.1,
+            0.08,
+            0.14,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "spawn": {
+          "start": 50,
+          "count": 8,
+          "fps": 6.78,
+          "loop": false,
+          "durations": [
+            0.14,
+            0.1,
+            0.08,
+            0.1,
+            0.3,
+            0.2,
+            0.12,
+            0.14
+          ]
         },
         "death": {
-          "start": 14,
-          "count": 6,
-          "fps": 8,
-          "loop": false
+          "start": 58,
+          "count": 8,
+          "fps": 5.71,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.12,
+            0.1,
+            0.1,
+            0.12,
+            0.14,
+            0.6
+          ]
         }
       },
       "portrait": "assets/sprites/boss.png"
@@ -186,33 +761,149 @@ BL.ASSET_DATA = {
       "animations": {
         "idle": {
           "start": 0,
-          "count": 4,
-          "fps": 5,
-          "loop": true
+          "count": 6,
+          "fps": 4.84,
+          "loop": true,
+          "durations": [
+            0.26,
+            0.16,
+            0.2,
+            0.26,
+            0.16,
+            0.2
+          ]
+        },
+        "idleEnraged": {
+          "start": 6,
+          "count": 6,
+          "fps": 10.0,
+          "loop": true,
+          "durations": [
+            0.1,
+            0.08,
+            0.12,
+            0.1,
+            0.08,
+            0.12
+          ]
         },
         "attack": {
-          "start": 4,
-          "count": 4,
-          "fps": 10,
-          "loop": false
+          "start": 12,
+          "count": 8,
+          "fps": 10.53,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.1,
+            0.06,
+            0.14,
+            0.1,
+            0.08,
+            0.08,
+            0.1
+          ]
+        },
+        "swipe": {
+          "start": 20,
+          "count": 7,
+          "fps": 10.94,
+          "loop": false,
+          "durations": [
+            0.09,
+            0.09,
+            0.05,
+            0.14,
+            0.09,
+            0.08,
+            0.1
+          ]
         },
         "areaWindup": {
-          "start": 8,
-          "count": 4,
-          "fps": 6,
-          "loop": false
+          "start": 27,
+          "count": 6,
+          "fps": 7.14,
+          "loop": false,
+          "durations": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.12,
+            0.12
+          ]
         },
         "hurt": {
-          "start": 12,
-          "count": 2,
-          "fps": 10,
-          "loop": false
+          "start": 33,
+          "count": 3,
+          "fps": 13.04,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.08,
+            0.1
+          ]
+        },
+        "stagger": {
+          "start": 36,
+          "count": 6,
+          "fps": 8.33,
+          "loop": false,
+          "durations": [
+            0.06,
+            0.12,
+            0.16,
+            0.16,
+            0.12,
+            0.1
+          ]
+        },
+        "transform": {
+          "start": 42,
+          "count": 8,
+          "fps": 9.52,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.1,
+            0.08,
+            0.14,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "spawn": {
+          "start": 50,
+          "count": 8,
+          "fps": 6.78,
+          "loop": false,
+          "durations": [
+            0.14,
+            0.1,
+            0.08,
+            0.1,
+            0.3,
+            0.2,
+            0.12,
+            0.14
+          ]
         },
         "death": {
-          "start": 14,
-          "count": 6,
-          "fps": 8,
-          "loop": false
+          "start": 58,
+          "count": 8,
+          "fps": 5.71,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.12,
+            0.1,
+            0.1,
+            0.12,
+            0.14,
+            0.6
+          ]
         }
       },
       "portrait": "assets/sprites/boss_gutterling.png"
@@ -225,33 +916,149 @@ BL.ASSET_DATA = {
       "animations": {
         "idle": {
           "start": 0,
-          "count": 4,
-          "fps": 5,
-          "loop": true
+          "count": 6,
+          "fps": 4.84,
+          "loop": true,
+          "durations": [
+            0.26,
+            0.16,
+            0.2,
+            0.26,
+            0.16,
+            0.2
+          ]
+        },
+        "idleEnraged": {
+          "start": 6,
+          "count": 6,
+          "fps": 10.0,
+          "loop": true,
+          "durations": [
+            0.1,
+            0.08,
+            0.12,
+            0.1,
+            0.08,
+            0.12
+          ]
         },
         "attack": {
-          "start": 4,
-          "count": 4,
-          "fps": 10,
-          "loop": false
+          "start": 12,
+          "count": 8,
+          "fps": 10.53,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.1,
+            0.06,
+            0.14,
+            0.1,
+            0.08,
+            0.08,
+            0.1
+          ]
+        },
+        "swipe": {
+          "start": 20,
+          "count": 7,
+          "fps": 10.94,
+          "loop": false,
+          "durations": [
+            0.09,
+            0.09,
+            0.05,
+            0.14,
+            0.09,
+            0.08,
+            0.1
+          ]
         },
         "areaWindup": {
-          "start": 8,
-          "count": 4,
-          "fps": 6,
-          "loop": false
+          "start": 27,
+          "count": 6,
+          "fps": 7.14,
+          "loop": false,
+          "durations": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.12,
+            0.12
+          ]
         },
         "hurt": {
-          "start": 12,
-          "count": 2,
-          "fps": 10,
-          "loop": false
+          "start": 33,
+          "count": 3,
+          "fps": 13.04,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.08,
+            0.1
+          ]
+        },
+        "stagger": {
+          "start": 36,
+          "count": 6,
+          "fps": 8.33,
+          "loop": false,
+          "durations": [
+            0.06,
+            0.12,
+            0.16,
+            0.16,
+            0.12,
+            0.1
+          ]
+        },
+        "transform": {
+          "start": 42,
+          "count": 8,
+          "fps": 9.52,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.1,
+            0.08,
+            0.14,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "spawn": {
+          "start": 50,
+          "count": 8,
+          "fps": 6.78,
+          "loop": false,
+          "durations": [
+            0.14,
+            0.1,
+            0.08,
+            0.1,
+            0.3,
+            0.2,
+            0.12,
+            0.14
+          ]
         },
         "death": {
-          "start": 14,
-          "count": 6,
-          "fps": 8,
-          "loop": false
+          "start": 58,
+          "count": 8,
+          "fps": 5.71,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.12,
+            0.1,
+            0.1,
+            0.12,
+            0.14,
+            0.6
+          ]
         }
       },
       "portrait": "assets/sprites/boss_warden.png"
@@ -264,33 +1071,149 @@ BL.ASSET_DATA = {
       "animations": {
         "idle": {
           "start": 0,
-          "count": 4,
-          "fps": 5,
-          "loop": true
+          "count": 6,
+          "fps": 4.84,
+          "loop": true,
+          "durations": [
+            0.26,
+            0.16,
+            0.2,
+            0.26,
+            0.16,
+            0.2
+          ]
+        },
+        "idleEnraged": {
+          "start": 6,
+          "count": 6,
+          "fps": 10.0,
+          "loop": true,
+          "durations": [
+            0.1,
+            0.08,
+            0.12,
+            0.1,
+            0.08,
+            0.12
+          ]
         },
         "attack": {
-          "start": 4,
-          "count": 4,
-          "fps": 10,
-          "loop": false
+          "start": 12,
+          "count": 8,
+          "fps": 10.53,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.1,
+            0.06,
+            0.14,
+            0.1,
+            0.08,
+            0.08,
+            0.1
+          ]
+        },
+        "swipe": {
+          "start": 20,
+          "count": 7,
+          "fps": 10.94,
+          "loop": false,
+          "durations": [
+            0.09,
+            0.09,
+            0.05,
+            0.14,
+            0.09,
+            0.08,
+            0.1
+          ]
         },
         "areaWindup": {
-          "start": 8,
-          "count": 4,
-          "fps": 6,
-          "loop": false
+          "start": 27,
+          "count": 6,
+          "fps": 7.14,
+          "loop": false,
+          "durations": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.12,
+            0.12
+          ]
         },
         "hurt": {
-          "start": 12,
-          "count": 2,
-          "fps": 10,
-          "loop": false
+          "start": 33,
+          "count": 3,
+          "fps": 13.04,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.08,
+            0.1
+          ]
+        },
+        "stagger": {
+          "start": 36,
+          "count": 6,
+          "fps": 8.33,
+          "loop": false,
+          "durations": [
+            0.06,
+            0.12,
+            0.16,
+            0.16,
+            0.12,
+            0.1
+          ]
+        },
+        "transform": {
+          "start": 42,
+          "count": 8,
+          "fps": 9.52,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.1,
+            0.08,
+            0.14,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "spawn": {
+          "start": 50,
+          "count": 8,
+          "fps": 6.78,
+          "loop": false,
+          "durations": [
+            0.14,
+            0.1,
+            0.08,
+            0.1,
+            0.3,
+            0.2,
+            0.12,
+            0.14
+          ]
         },
         "death": {
-          "start": 14,
-          "count": 6,
-          "fps": 8,
-          "loop": false
+          "start": 58,
+          "count": 8,
+          "fps": 5.71,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.12,
+            0.1,
+            0.1,
+            0.12,
+            0.14,
+            0.6
+          ]
         }
       },
       "portrait": "assets/sprites/boss_thornback.png"
@@ -303,33 +1226,149 @@ BL.ASSET_DATA = {
       "animations": {
         "idle": {
           "start": 0,
-          "count": 4,
-          "fps": 5,
-          "loop": true
+          "count": 6,
+          "fps": 4.84,
+          "loop": true,
+          "durations": [
+            0.26,
+            0.16,
+            0.2,
+            0.26,
+            0.16,
+            0.2
+          ]
+        },
+        "idleEnraged": {
+          "start": 6,
+          "count": 6,
+          "fps": 10.0,
+          "loop": true,
+          "durations": [
+            0.1,
+            0.08,
+            0.12,
+            0.1,
+            0.08,
+            0.12
+          ]
         },
         "attack": {
-          "start": 4,
-          "count": 4,
-          "fps": 10,
-          "loop": false
+          "start": 12,
+          "count": 8,
+          "fps": 10.53,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.1,
+            0.06,
+            0.14,
+            0.1,
+            0.08,
+            0.08,
+            0.1
+          ]
+        },
+        "swipe": {
+          "start": 20,
+          "count": 7,
+          "fps": 10.94,
+          "loop": false,
+          "durations": [
+            0.09,
+            0.09,
+            0.05,
+            0.14,
+            0.09,
+            0.08,
+            0.1
+          ]
         },
         "areaWindup": {
-          "start": 8,
-          "count": 4,
-          "fps": 6,
-          "loop": false
+          "start": 27,
+          "count": 6,
+          "fps": 7.14,
+          "loop": false,
+          "durations": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.12,
+            0.12
+          ]
         },
         "hurt": {
-          "start": 12,
-          "count": 2,
-          "fps": 10,
-          "loop": false
+          "start": 33,
+          "count": 3,
+          "fps": 13.04,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.08,
+            0.1
+          ]
+        },
+        "stagger": {
+          "start": 36,
+          "count": 6,
+          "fps": 8.33,
+          "loop": false,
+          "durations": [
+            0.06,
+            0.12,
+            0.16,
+            0.16,
+            0.12,
+            0.1
+          ]
+        },
+        "transform": {
+          "start": 42,
+          "count": 8,
+          "fps": 9.52,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.1,
+            0.08,
+            0.14,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "spawn": {
+          "start": 50,
+          "count": 8,
+          "fps": 6.78,
+          "loop": false,
+          "durations": [
+            0.14,
+            0.1,
+            0.08,
+            0.1,
+            0.3,
+            0.2,
+            0.12,
+            0.14
+          ]
         },
         "death": {
-          "start": 14,
-          "count": 6,
-          "fps": 8,
-          "loop": false
+          "start": 58,
+          "count": 8,
+          "fps": 5.71,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.12,
+            0.1,
+            0.1,
+            0.12,
+            0.14,
+            0.6
+          ]
         }
       },
       "portrait": "assets/sprites/boss_hexmaw.png"
@@ -342,33 +1381,149 @@ BL.ASSET_DATA = {
       "animations": {
         "idle": {
           "start": 0,
-          "count": 4,
-          "fps": 5,
-          "loop": true
+          "count": 6,
+          "fps": 4.84,
+          "loop": true,
+          "durations": [
+            0.26,
+            0.16,
+            0.2,
+            0.26,
+            0.16,
+            0.2
+          ]
+        },
+        "idleEnraged": {
+          "start": 6,
+          "count": 6,
+          "fps": 10.0,
+          "loop": true,
+          "durations": [
+            0.1,
+            0.08,
+            0.12,
+            0.1,
+            0.08,
+            0.12
+          ]
         },
         "attack": {
-          "start": 4,
-          "count": 4,
-          "fps": 10,
-          "loop": false
+          "start": 12,
+          "count": 8,
+          "fps": 10.53,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.1,
+            0.06,
+            0.14,
+            0.1,
+            0.08,
+            0.08,
+            0.1
+          ]
+        },
+        "swipe": {
+          "start": 20,
+          "count": 7,
+          "fps": 10.94,
+          "loop": false,
+          "durations": [
+            0.09,
+            0.09,
+            0.05,
+            0.14,
+            0.09,
+            0.08,
+            0.1
+          ]
         },
         "areaWindup": {
-          "start": 8,
-          "count": 4,
-          "fps": 6,
-          "loop": false
+          "start": 27,
+          "count": 6,
+          "fps": 7.14,
+          "loop": false,
+          "durations": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.12,
+            0.12
+          ]
         },
         "hurt": {
-          "start": 12,
-          "count": 2,
-          "fps": 10,
-          "loop": false
+          "start": 33,
+          "count": 3,
+          "fps": 13.04,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.08,
+            0.1
+          ]
+        },
+        "stagger": {
+          "start": 36,
+          "count": 6,
+          "fps": 8.33,
+          "loop": false,
+          "durations": [
+            0.06,
+            0.12,
+            0.16,
+            0.16,
+            0.12,
+            0.1
+          ]
+        },
+        "transform": {
+          "start": 42,
+          "count": 8,
+          "fps": 9.52,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.1,
+            0.08,
+            0.14,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "spawn": {
+          "start": 50,
+          "count": 8,
+          "fps": 6.78,
+          "loop": false,
+          "durations": [
+            0.14,
+            0.1,
+            0.08,
+            0.1,
+            0.3,
+            0.2,
+            0.12,
+            0.14
+          ]
         },
         "death": {
-          "start": 14,
-          "count": 6,
-          "fps": 8,
-          "loop": false
+          "start": 58,
+          "count": 8,
+          "fps": 5.71,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.12,
+            0.1,
+            0.1,
+            0.12,
+            0.14,
+            0.6
+          ]
         }
       },
       "portrait": "assets/sprites/boss_ashen_choir.png"
@@ -381,33 +1536,149 @@ BL.ASSET_DATA = {
       "animations": {
         "idle": {
           "start": 0,
-          "count": 4,
-          "fps": 5,
-          "loop": true
+          "count": 6,
+          "fps": 4.84,
+          "loop": true,
+          "durations": [
+            0.26,
+            0.16,
+            0.2,
+            0.26,
+            0.16,
+            0.2
+          ]
+        },
+        "idleEnraged": {
+          "start": 6,
+          "count": 6,
+          "fps": 10.0,
+          "loop": true,
+          "durations": [
+            0.1,
+            0.08,
+            0.12,
+            0.1,
+            0.08,
+            0.12
+          ]
         },
         "attack": {
-          "start": 4,
-          "count": 4,
-          "fps": 10,
-          "loop": false
+          "start": 12,
+          "count": 8,
+          "fps": 10.53,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.1,
+            0.06,
+            0.14,
+            0.1,
+            0.08,
+            0.08,
+            0.1
+          ]
+        },
+        "swipe": {
+          "start": 20,
+          "count": 7,
+          "fps": 10.94,
+          "loop": false,
+          "durations": [
+            0.09,
+            0.09,
+            0.05,
+            0.14,
+            0.09,
+            0.08,
+            0.1
+          ]
         },
         "areaWindup": {
-          "start": 8,
-          "count": 4,
-          "fps": 6,
-          "loop": false
+          "start": 27,
+          "count": 6,
+          "fps": 7.14,
+          "loop": false,
+          "durations": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.12,
+            0.12
+          ]
         },
         "hurt": {
-          "start": 12,
-          "count": 2,
-          "fps": 10,
-          "loop": false
+          "start": 33,
+          "count": 3,
+          "fps": 13.04,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.08,
+            0.1
+          ]
+        },
+        "stagger": {
+          "start": 36,
+          "count": 6,
+          "fps": 8.33,
+          "loop": false,
+          "durations": [
+            0.06,
+            0.12,
+            0.16,
+            0.16,
+            0.12,
+            0.1
+          ]
+        },
+        "transform": {
+          "start": 42,
+          "count": 8,
+          "fps": 9.52,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.1,
+            0.08,
+            0.14,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "spawn": {
+          "start": 50,
+          "count": 8,
+          "fps": 6.78,
+          "loop": false,
+          "durations": [
+            0.14,
+            0.1,
+            0.08,
+            0.1,
+            0.3,
+            0.2,
+            0.12,
+            0.14
+          ]
         },
         "death": {
-          "start": 14,
-          "count": 6,
-          "fps": 8,
-          "loop": false
+          "start": 58,
+          "count": 8,
+          "fps": 5.71,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.12,
+            0.1,
+            0.1,
+            0.12,
+            0.14,
+            0.6
+          ]
         }
       },
       "portrait": "assets/sprites/boss_voidtooth.png"
@@ -420,33 +1691,149 @@ BL.ASSET_DATA = {
       "animations": {
         "idle": {
           "start": 0,
-          "count": 4,
-          "fps": 5,
-          "loop": true
+          "count": 6,
+          "fps": 4.84,
+          "loop": true,
+          "durations": [
+            0.26,
+            0.16,
+            0.2,
+            0.26,
+            0.16,
+            0.2
+          ]
+        },
+        "idleEnraged": {
+          "start": 6,
+          "count": 6,
+          "fps": 10.0,
+          "loop": true,
+          "durations": [
+            0.1,
+            0.08,
+            0.12,
+            0.1,
+            0.08,
+            0.12
+          ]
         },
         "attack": {
-          "start": 4,
-          "count": 4,
-          "fps": 10,
-          "loop": false
+          "start": 12,
+          "count": 8,
+          "fps": 10.53,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.1,
+            0.06,
+            0.14,
+            0.1,
+            0.08,
+            0.08,
+            0.1
+          ]
+        },
+        "swipe": {
+          "start": 20,
+          "count": 7,
+          "fps": 10.94,
+          "loop": false,
+          "durations": [
+            0.09,
+            0.09,
+            0.05,
+            0.14,
+            0.09,
+            0.08,
+            0.1
+          ]
         },
         "areaWindup": {
-          "start": 8,
-          "count": 4,
-          "fps": 6,
-          "loop": false
+          "start": 27,
+          "count": 6,
+          "fps": 7.14,
+          "loop": false,
+          "durations": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.12,
+            0.12
+          ]
         },
         "hurt": {
-          "start": 12,
-          "count": 2,
-          "fps": 10,
-          "loop": false
+          "start": 33,
+          "count": 3,
+          "fps": 13.04,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.08,
+            0.1
+          ]
+        },
+        "stagger": {
+          "start": 36,
+          "count": 6,
+          "fps": 8.33,
+          "loop": false,
+          "durations": [
+            0.06,
+            0.12,
+            0.16,
+            0.16,
+            0.12,
+            0.1
+          ]
+        },
+        "transform": {
+          "start": 42,
+          "count": 8,
+          "fps": 9.52,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.1,
+            0.08,
+            0.14,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "spawn": {
+          "start": 50,
+          "count": 8,
+          "fps": 6.78,
+          "loop": false,
+          "durations": [
+            0.14,
+            0.1,
+            0.08,
+            0.1,
+            0.3,
+            0.2,
+            0.12,
+            0.14
+          ]
         },
         "death": {
-          "start": 14,
-          "count": 6,
-          "fps": 8,
-          "loop": false
+          "start": 58,
+          "count": 8,
+          "fps": 5.71,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.12,
+            0.1,
+            0.1,
+            0.12,
+            0.14,
+            0.6
+          ]
         }
       },
       "portrait": "assets/sprites/boss_carrion_king.png"
@@ -459,33 +1846,149 @@ BL.ASSET_DATA = {
       "animations": {
         "idle": {
           "start": 0,
-          "count": 4,
-          "fps": 5,
-          "loop": true
+          "count": 6,
+          "fps": 4.84,
+          "loop": true,
+          "durations": [
+            0.26,
+            0.16,
+            0.2,
+            0.26,
+            0.16,
+            0.2
+          ]
+        },
+        "idleEnraged": {
+          "start": 6,
+          "count": 6,
+          "fps": 10.0,
+          "loop": true,
+          "durations": [
+            0.1,
+            0.08,
+            0.12,
+            0.1,
+            0.08,
+            0.12
+          ]
         },
         "attack": {
-          "start": 4,
-          "count": 4,
-          "fps": 10,
-          "loop": false
+          "start": 12,
+          "count": 8,
+          "fps": 10.53,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.1,
+            0.06,
+            0.14,
+            0.1,
+            0.08,
+            0.08,
+            0.1
+          ]
+        },
+        "swipe": {
+          "start": 20,
+          "count": 7,
+          "fps": 10.94,
+          "loop": false,
+          "durations": [
+            0.09,
+            0.09,
+            0.05,
+            0.14,
+            0.09,
+            0.08,
+            0.1
+          ]
         },
         "areaWindup": {
-          "start": 8,
-          "count": 4,
-          "fps": 6,
-          "loop": false
+          "start": 27,
+          "count": 6,
+          "fps": 7.14,
+          "loop": false,
+          "durations": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.12,
+            0.12
+          ]
         },
         "hurt": {
-          "start": 12,
-          "count": 2,
-          "fps": 10,
-          "loop": false
+          "start": 33,
+          "count": 3,
+          "fps": 13.04,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.08,
+            0.1
+          ]
+        },
+        "stagger": {
+          "start": 36,
+          "count": 6,
+          "fps": 8.33,
+          "loop": false,
+          "durations": [
+            0.06,
+            0.12,
+            0.16,
+            0.16,
+            0.12,
+            0.1
+          ]
+        },
+        "transform": {
+          "start": 42,
+          "count": 8,
+          "fps": 9.52,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.1,
+            0.08,
+            0.14,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "spawn": {
+          "start": 50,
+          "count": 8,
+          "fps": 6.78,
+          "loop": false,
+          "durations": [
+            0.14,
+            0.1,
+            0.08,
+            0.1,
+            0.3,
+            0.2,
+            0.12,
+            0.14
+          ]
         },
         "death": {
-          "start": 14,
-          "count": 6,
-          "fps": 8,
-          "loop": false
+          "start": 58,
+          "count": 8,
+          "fps": 5.71,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.12,
+            0.1,
+            0.1,
+            0.12,
+            0.14,
+            0.6
+          ]
         }
       },
       "portrait": "assets/sprites/boss_last_gene.png"
@@ -498,33 +2001,149 @@ BL.ASSET_DATA = {
       "animations": {
         "idle": {
           "start": 0,
-          "count": 4,
-          "fps": 5,
-          "loop": true
+          "count": 6,
+          "fps": 4.84,
+          "loop": true,
+          "durations": [
+            0.26,
+            0.16,
+            0.2,
+            0.26,
+            0.16,
+            0.2
+          ]
+        },
+        "idleEnraged": {
+          "start": 6,
+          "count": 6,
+          "fps": 10.0,
+          "loop": true,
+          "durations": [
+            0.1,
+            0.08,
+            0.12,
+            0.1,
+            0.08,
+            0.12
+          ]
         },
         "attack": {
-          "start": 4,
-          "count": 4,
-          "fps": 10,
-          "loop": false
+          "start": 12,
+          "count": 8,
+          "fps": 10.53,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.1,
+            0.06,
+            0.14,
+            0.1,
+            0.08,
+            0.08,
+            0.1
+          ]
+        },
+        "swipe": {
+          "start": 20,
+          "count": 7,
+          "fps": 10.94,
+          "loop": false,
+          "durations": [
+            0.09,
+            0.09,
+            0.05,
+            0.14,
+            0.09,
+            0.08,
+            0.1
+          ]
         },
         "areaWindup": {
-          "start": 8,
-          "count": 4,
-          "fps": 6,
-          "loop": false
+          "start": 27,
+          "count": 6,
+          "fps": 7.14,
+          "loop": false,
+          "durations": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.12,
+            0.12
+          ]
         },
         "hurt": {
-          "start": 12,
-          "count": 2,
-          "fps": 10,
-          "loop": false
+          "start": 33,
+          "count": 3,
+          "fps": 13.04,
+          "loop": false,
+          "durations": [
+            0.05,
+            0.08,
+            0.1
+          ]
+        },
+        "stagger": {
+          "start": 36,
+          "count": 6,
+          "fps": 8.33,
+          "loop": false,
+          "durations": [
+            0.06,
+            0.12,
+            0.16,
+            0.16,
+            0.12,
+            0.1
+          ]
+        },
+        "transform": {
+          "start": 42,
+          "count": 8,
+          "fps": 9.52,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.1,
+            0.08,
+            0.14,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "spawn": {
+          "start": 50,
+          "count": 8,
+          "fps": 6.78,
+          "loop": false,
+          "durations": [
+            0.14,
+            0.1,
+            0.08,
+            0.1,
+            0.3,
+            0.2,
+            0.12,
+            0.14
+          ]
         },
         "death": {
-          "start": 14,
-          "count": 6,
-          "fps": 8,
-          "loop": false
+          "start": 58,
+          "count": 8,
+          "fps": 5.71,
+          "loop": false,
+          "durations": [
+            0.1,
+            0.12,
+            0.12,
+            0.1,
+            0.1,
+            0.12,
+            0.14,
+            0.6
+          ]
         }
       },
       "portrait": "assets/sprites/boss_hoarder.png"
