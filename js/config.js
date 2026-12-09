@@ -119,7 +119,19 @@ BL.CONFIG = {
     mutationStrength: 0.08,     // noise = gaussian * (max - min) * strength
     roleMutationChance: 0.05,
     newGeneTraitChance: 0.14,   // chance a child gets a brand-new genetic trait
-    trainingRate: 0.12,         // after a win, survivors move this share of the way to their caps
+
+    // Training is hands-on: fights earn training points, and you spend them
+    // on the breeding screen on the heroes and traits you choose.
+    training: {
+        pointsPerWin: 4,        // one per party slot: "Train" on everyone matches the old automatic training
+        pointsPerLoss: 2,       // only if someone survived
+        campPoints: 4,          // the "Training camp" reward
+        allRoundRate: 0.12,     // "Train": every trait moves this share of the way to its cap
+        drillRate: 0.3,         // "Drill": one trait moves this share of the way to its cap
+        youngSessions: 3,       // a bred child's first sessions count double, so new generations catch up
+        youngBonus: 2,
+        mentorBonus: 1.5        // a child whose parent is still in the party learns faster
+    },
 
     // Gold limits how many gene changes the player can make
     gold: {

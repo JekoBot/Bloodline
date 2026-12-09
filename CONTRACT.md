@@ -147,13 +147,15 @@ results screen under "How the boss adapted".
 Load order now: config, random, party, boss, assets_data, assets, battle, bossKit, report, ui, main.
 
 ### party.js additions
-creature also has: skills: [skillKey], geneTraits: [{ id, hidden }], fights: number
+creature also has: skills: [skillKey], geneTraits: [{ id, hidden }], fights: number, trainingSessions: number
 BL.Party.caps                      -> { traitKey: upgrades } (owned by main.js, saved)
 BL.Party.unlockedSkills            -> [skillKey] (owned by main.js, saved)
 BL.Party.capOf(traitKey)           -> current cap (config max + capStep * upgrades)
 BL.Party.capUpgradeCost(traitKey)
 BL.Party.breed(a, b, { strategy, surge, rosterCounts })
-BL.Party.train(creature)           -> change strings; moves traits toward their caps after a win
+BL.Party.train(creature, focusKey, multiplier) -> change strings; one training session toward the caps
+                                      (focusKey: drill one trait; counts creature.trainingSessions)
+BL.Party.canTrainTrait(c, key), isYoung(c), traitLabel(key)
 BL.Party.preview(a, b, strategy, surge, survivors) -> { roleOdds, statRanges, traitOdds, newTraitChance, warnings }
 BL.Party.recommend(survivors)      -> [{ creature, score, reasons }]
 BL.Party.shownGeneTraits(c), hiddenGeneCount(c), countRoles(list), skillLabel(k), geneTraitLabel(k)

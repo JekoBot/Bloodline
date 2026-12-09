@@ -716,6 +716,7 @@ canvas.chart {
 .scout-portrait { width: 64px; height: 64px; image-rendering: pixelated; }
 
 /* Retire / Recall / Dismiss buttons on cards */
-.card-actions { display: flex; gap: 6px; margin-top: 8px; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.training-line { margin: 0 0 4px; }
 .card-action { font-size: 12px; padding: 3px 8px; }
 .reserve-hint { margin-top: 0; }

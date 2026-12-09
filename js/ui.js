@@ -256,6 +256,23 @@ BL.UI.addAbilityIcons = function (line, abilityKeys, abilityLabels) {
     }
 };
 
+// A row of small buttons for a card. Each action: { label, onClick, disabled, title }
+BL.UI.makeActionRow = function (actions) {
+    const row = BL.UI.makeElement("div", "card-actions");
+    for (let j = 0; j < actions.length; j++) {
+        const action = actions[j];
+        const button = BL.UI.makeElement("button", "card-action", action.label);
+        button.disabled = Boolean(action.disabled);
+        if (action.title) button.title = action.title;
+        button.addEventListener("click", function (event) {
+            event.stopPropagation();     // don't also pick it as a parent
+            action.onClick();
+        });
+        row.appendChild(button);
+    }
+    return row;
+};
+
 // Fill a container with creature cards.
 // options.selectable, options.onSelect: see createCreatureCard
 // options.selectedIds: array of creature ids to highlight
@@ -272,22 +289,10 @@ BL.UI.renderPartyList = function (container, party, options) {
             onSelect: options.onSelect,
             selected: selectedIds.indexOf(creature.id) !== -1
         });
-        // Optional buttons under the card (Retire, Recall, Dismiss)
+        // Optional buttons under the card (Retire, Recall, Dismiss, Train)
         if (options.actions) {
             const actions = options.actions(creature);
-            const row = BL.UI.makeElement("div", "card-actions");
-            for (let j = 0; j < actions.length; j++) {
-                const action = actions[j];
-                const button = BL.UI.makeElement("button", "card-action", action.label);
-                button.disabled = Boolean(action.disabled);
-                if (action.title) button.title = action.title;
-                button.addEventListener("click", function (event) {
-                    event.stopPropagation();     // don't also pick it as a parent
-                    action.onClick();
-                });
-                row.appendChild(button);
-            }
-            if (actions.length > 0) card.appendChild(row);
+            if (actions.length > 0) card.appendChild(BL.UI.makeActionRow(actions));
         }
         container.appendChild(card);
     }

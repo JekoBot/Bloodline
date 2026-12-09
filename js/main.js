@@ -24,7 +24,8 @@ window.BL = window.BL || {};
         unlockedSkills: [],     // class skills bought with gold (shared with BL.Party.unlockedSkills)
         history: [],            // one entry per fight, for the run history
         lastReport: [],         // battle report lines for the results screen
-        lastTraining: [],       // training gains after a win
+        lastTraining: [],       // training points earned and skills awakened after a fight
+        trainingPoints: 0,      // spent on the breeding screen to train or drill heroes
         bestLevel: 0,           // best level ever cleared (saved in the browser)
         speed: 2,               // battle speed multiplier (2x by default)
         pendingRewards: [],     // the reward choices after a win (pick one)
@@ -54,6 +55,7 @@ window.BL = window.BL || {};
         state.history = [];
         state.pendingRewards = [];
         state.freeSurges = 0;
+        state.trainingPoints = 0;
         state.lastStrategy = "open";
         state.unlockedCommands = [];
         state.reserve = [];
@@ -213,18 +215,15 @@ window.BL = window.BL || {};
             state.winsSinceTreasure = state.winsSinceTreasure + 1;
             BL.UI.log("Level " + state.level + " cleared in " + Math.round(result.duration) + "s.");
 
-            // Survivors train toward their caps (learning, not evolution)
+            // Training points: you spend them on the breeding screen (learning, not evolution)
+            addTrainingPoints(BL.CONFIG.training.pointsPerWin);
+
             for (let i = 0; i < state.party.length; i++) {
                 const creature = state.party[i];
                 if (!creature.alive) {
                     continue;
                 }
-                const gains = BL.Party.train(creature);
-                if (gains.length > 0) {
-                    state.lastTraining.push(creature.name + " trained: " + gains.join(", "));
-                }
-
-                // Survivors can also awaken a skill you have unlocked
+                // Survivors can awaken a skill you have unlocked
                 const awakened = BL.Party.awaken(creature);
                 if (awakened) {
                     state.lastTraining.push(creature.name + " awakened " + BL.Party.skillLabel(awakened) + "!");
@@ -240,6 +239,7 @@ window.BL = window.BL || {};
         } else {
             if (survivorCount > 0) {
                 goldEarned = BL.CONFIG.gold.perLoss;
+                addTrainingPoints(BL.CONFIG.training.pointsPerLoss);
             }
             BL.UI.log("Lost level " + state.level + ". Survivors: " + survivorCount + ".");
 
@@ -258,6 +258,11 @@ window.BL = window.BL || {};
         state.history.push(BL.Report.historyEntry(result, state.party, state.lastChanges, state.lastTraining, state.lastEvolution));
 
         showResults();
+    }
+
+    function addTrainingPoints(points) {
+        state.trainingPoints = state.trainingPoints + points;
+        state.lastTraining.push("+" + points + " training points (" + state.trainingPoints + " to spend on the breeding screen).");
     }
 
     // Extra gold for winning quickly: full bonus at 0s, nothing after speedBonusTime
@@ -303,7 +308,7 @@ window.BL = window.BL || {};
         // The table still includes creatures that died this fight
         BL.UI.renderResults(document.getElementById("results-table"), result, state.party);
         BL.UI.renderChangeList(document.getElementById("battle-report"), state.lastReport, "Nothing notable happened.");
-        BL.UI.renderChangeList(document.getElementById("training-list"), state.lastTraining, "No training this time (only survivors of a win train).");
+        BL.UI.renderChangeList(document.getElementById("training-list"), state.lastTraining, "No training points this time (a wipe earns none).");
         BL.UI.renderBossChanges(document.getElementById("boss-changes"), state.lastChanges);
         BL.UI.renderEvolution(document.getElementById("boss-evolution"), state.lastEvolution);
 
@@ -585,6 +590,9 @@ window.BL = window.BL || {};
         slot.changes = bred.changes;
         slot.rerolled = true;
 
+        // Training spent on the old child comes back
+        state.trainingPoints = state.trainingPoints + (oldChild.trainingSessions || 0);
+
         BL.UI.log("Re-rolled " + oldChild.name + " into " + bred.child.name + " (-" + cost + " gold).");
         renderBreeding();
         saveRun();
@@ -679,7 +687,7 @@ window.BL = window.BL || {};
     function upgradeText(reward) {
         if (reward.type === "gold") return "Upgraded: double gold.";
         if (reward.type === "cap") return "Upgraded: raised twice.";
-        if (reward.type === "train") return "Upgraded: trains twice.";
+        if (reward.type === "train") return "Upgraded: double points.";
         if (reward.type === "surge") return "Upgraded: two free Surges.";
         if (reward.type === "skill") return "Upgraded: unlocks a second skill too.";
         if (reward.type === "command") return "Upgraded: unlocks every command.";
@@ -694,7 +702,7 @@ window.BL = window.BL || {};
             const info = BL.CONFIG.geneTraits[reward.gene];
             return { title: info.label + " for " + reward.creatureName, text: info.good + ". Cost: " + info.cost + ". It can pass to children." };
         }
-        if (reward.type === "train") return { title: "Training camp", text: "Every survivor trains toward its caps once more." };
+        if (reward.type === "train") return { title: "Training camp", text: "+" + BL.CONFIG.training.campPoints + " training points to spend on your heroes." };
         if (reward.type === "surge") return { title: "Free Mutation Surge", text: "Your next Surge costs no extra gold." };
         if (reward.type === "skill") {
             const skill = BL.CONFIG.skills[reward.skill];
@@ -737,11 +745,7 @@ window.BL = window.BL || {};
                 }
             }
         } else if (reward.type === "train") {
-            for (let t = 0; t < times; t++) {
-                for (let i = 0; i < state.survivors.length; i++) {
-                    BL.Party.train(state.survivors[i]);
-                }
-            }
+            state.trainingPoints = state.trainingPoints + BL.CONFIG.training.campPoints * times;
         } else if (reward.type === "surge") {
             state.freeSurges = state.freeSurges + times;
         } else if (reward.type === "skill") {
@@ -911,9 +915,10 @@ window.BL = window.BL || {};
                     disabled: full,
                     title: full ? "The reserve is full: dismiss someone there first." : "Move to the reserve and free a slot for a child.",
                     onClick: function () { retireHero(creature); }
-                }];
+                }].concat(trainingActions(creature));
             }
         });
+        document.getElementById("training-points").textContent = state.trainingPoints;
         BL.UI.renderPartyList(document.getElementById("breeding-reserve"), state.reserve, {
             selectable: canBreed && activeSlot !== null,
             selectedIds: selectedIds,
@@ -963,7 +968,9 @@ window.BL = window.BL || {};
         if (slot.child) {
             // Finished child
             box.classList.add("filled");
-            box.appendChild(BL.UI.createCreatureCard(slot.child, { showOrigin: true }));
+            const childCard = BL.UI.createCreatureCard(slot.child, { showOrigin: true });
+            childCard.appendChild(BL.UI.makeActionRow(trainingActions(slot.child)));
+            box.appendChild(childCard);
 
             const changesBox = document.createElement("div");
             BL.UI.renderChangeList(changesBox, slot.changes, "No mutations.");
@@ -1083,6 +1090,75 @@ window.BL = window.BL || {};
         return label;
     }
 
+    // ---------- Training ----------
+    // Each button costs one training point.
+    // "Train" moves every trait a little; a drill moves one trait a lot.
+
+    // Is one of this hero's parents still in the party? Then it learns faster.
+    function hasMentor(creature) {
+        const parents = creature.parents || [];
+        for (let i = 0; i < state.party.length; i++) {
+            const other = state.party[i];
+            if (other !== creature && parents.indexOf(other.id) !== -1) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function trainingActions(creature) {
+        const noPoints = state.trainingPoints <= 0;
+        let note = "";
+        if (BL.Party.isYoung(creature)) {
+            note = note + " Young: counts double.";
+        }
+        if (hasMentor(creature)) {
+            note = note + " A parent is in the party: faster.";
+        }
+
+        const actions = [];
+        let anyTrainable = false;
+        for (const key in BL.CONFIG.traits) {
+            const canTrain = BL.Party.canTrainTrait(creature, key);
+            if (canTrain) {
+                anyTrainable = true;
+            }
+            actions.push({
+                label: "+" + BL.Party.traitLabel(key),
+                disabled: noPoints || !canTrain,
+                title: canTrain ? "1 point: drill " + BL.Party.traitLabel(key) + " a lot closer to its cap." + note : "Already at its cap (or no use for this role).",
+                onClick: function () { trainHero(creature, key); }
+            });
+        }
+        actions.unshift({
+            label: "Train",
+            disabled: noPoints || !anyTrainable,
+            title: anyTrainable ? "1 point: every trait moves a little toward its cap." + note : "Every trait is at its cap.",
+            onClick: function () { trainHero(creature, null); }
+        });
+        return actions;
+    }
+
+    function trainHero(creature, focusKey) {
+        if (state.trainingPoints <= 0) {
+            return;
+        }
+        let multiplier = 1;
+        if (hasMentor(creature)) {
+            multiplier = BL.CONFIG.training.mentorBonus;
+        }
+        const gains = BL.Party.train(creature, focusKey, multiplier);
+        state.trainingPoints = state.trainingPoints - 1;
+        if (gains.length > 0) {
+            BL.UI.log(creature.name + " trained: " + gains.join(", ") + ".");
+        } else {
+            BL.UI.log(creature.name + " trained, but is already at the caps.");
+        }
+        BL.Sound.play("click");
+        renderBreeding();
+        saveRun();
+    }
+
     // "Next fight" works even with empty slots
     function onNextFight() {
         startFight();
@@ -1166,6 +1242,7 @@ window.BL = window.BL || {};
             lastChanges: state.lastChanges,
             pendingRewards: state.pendingRewards,
             freeSurges: state.freeSurges,
+            trainingPoints: state.trainingPoints,
             lastStrategy: state.lastStrategy,
             unlockedCommands: state.unlockedCommands,
             reserve: state.reserve,
@@ -1200,6 +1277,7 @@ window.BL = window.BL || {};
         state.lastChanges = data.lastChanges || [];
         state.pendingRewards = data.pendingRewards || [];
         state.freeSurges = data.freeSurges || 0;
+        state.trainingPoints = data.trainingPoints || 0;
         state.lastStrategy = data.lastStrategy || "open";
         state.unlockedCommands = data.unlockedCommands || [];
         state.reserve = data.reserve || [];

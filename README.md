@@ -24,7 +24,12 @@ No build step, no libraries.
    **strategy** (Trait Preservation, Controlled Mutation, Class Specialization) and see the odds in
    the preview. Spend gold to **raise trait caps** and **unlock class skills** (children can gain them by mutation, and
    survivors can awaken them after a win).
-4. Win to move to the next level (survivors also train toward their caps); lose and you retry the
+   **Train your heroes by hand:** fights earn training points (4 per win, 2 per loss with survivors).
+   On a card, **Train** (1 point) moves every trait a little toward its cap, and a drill such as **+PWR**
+   (1 point) moves one trait a lot. A bred child's first 3 sessions count double, and it learns faster
+   while one of its parents is still in the party, so new generations can catch up. New children can
+   be trained right in their slot (a re-roll gives the points back).
+4. Win to move to the next level; lose and you retry the
    same level (if at least 2 creatures survived). The run ends when fewer than 2 survive a loss.
    The boss keeps the same population for the whole run, so it keeps learning.
 
@@ -162,5 +167,5 @@ Change numbers in `js/config.js`. For example:
 - `boss` - boss HP, damage, population size, how long each pattern stays in control.
 - `bossSkills` - which level each boss skill unlocks at, cooldowns and damage.
 - `boss.hpPerLevel`, `boss.hpGrowth`, `boss.damagePerLevel` - how fast the endless boss grows.
-- `traits[...].capStep`, `gold.capBase`, `trainingRate` - how fast your party can grow.
+- `traits[...].capStep`, `gold.capBase`, `training` - how fast your party can grow.
 - Add a new entry to `roles`, `abilities` or `bossGenes` and the game picks it up.

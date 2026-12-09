@@ -656,32 +656,63 @@ function breed(parentA, parentB, options) {
 }
 
 // ---------------------------------------------------------------------------
-// Training: after a win, survivors move part of the way toward their caps.
+// Training: a hero moves part of the way toward its caps.
 // This is learning within a lifetime, not evolution, and it is what lets the
 // party keep up with an endless boss once gold has raised the caps.
+//  - focusKey (optional): a "drill" on one trait, which moves it further
+//  - multiplier (optional): extra speed, for example a mentor bonus
+// A bred child's first few sessions count double (see CONFIG.training.youngSessions),
+// so children of fully trained parents can catch up.
 // Returns a list of readable changes.
 // ---------------------------------------------------------------------------
-function train(creature) {
+function canTrainTrait(creature, key) {
+    // Melee roles have no use for more range
+    if (key === "range" && (creature.role === "tank" || creature.role === "warrior")) {
+        return false;
+    }
+    return capOf(key) - creature.traits[key] > 0;
+}
+
+// Young = a bred child (not a starter or recruit) with few sessions so far
+function isYoung(creature) {
+    const bred = Boolean(creature.parents && creature.parents.length > 0);
+    return bred && (creature.trainingSessions || 0) < BL.CONFIG.training.youngSessions;
+}
+
+function train(creature, focusKey, multiplier) {
+    const settings = BL.CONFIG.training;
+    if (multiplier === undefined) {
+        multiplier = 1;
+    }
+    if (isYoung(creature)) {
+        multiplier = multiplier * settings.youngBonus;
+    }
+    let rate = settings.allRoundRate;
+    if (focusKey) {
+        rate = settings.drillRate;
+    }
+    rate = Math.min(1, rate * multiplier);
+
     const changes = [];
     const traitKeys = getTraitKeys();
     for (let i = 0; i < traitKeys.length; i++) {
         const key = traitKeys[i];
-        // Melee roles have no use for more range
-        if (key === "range" && (creature.role === "tank" || creature.role === "warrior")) {
+        if (focusKey && key !== focusKey) {
+            continue;
+        }
+        if (!canTrainTrait(creature, key)) {
             continue;
         }
         const oldValue = creature.traits[key];
         const gap = capOf(key) - oldValue;
-        if (gap <= 0) {
-            continue;
-        }
-        const newValue = fixTrait(key, oldValue + gap * BL.CONFIG.trainingRate);
+        const newValue = fixTrait(key, oldValue + gap * rate);
         creature.traits[key] = newValue;
         const difference = roundTrait(key, newValue - oldValue);
         if (difference > 0) {
             changes.push(traitLabel(key) + " +" + difference);
         }
     }
+    creature.trainingSessions = (creature.trainingSessions || 0) + 1;
     return changes;
 }
 
@@ -1022,6 +1053,9 @@ BL.Party.describe = describe;
 BL.Party.capOf = capOf;
 BL.Party.capUpgradeCost = capUpgradeCost;
 BL.Party.train = train;
+BL.Party.canTrainTrait = canTrainTrait;
+BL.Party.isYoung = isYoung;
+BL.Party.traitLabel = traitLabel;
 BL.Party.awaken = awaken;
 BL.Party.preview = preview;
 BL.Party.recommend = recommend;
