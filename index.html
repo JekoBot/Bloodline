@@ -21,19 +21,29 @@
     <main>
         <!-- TITLE SCREEN -->
         <section id="screen-title" class="screen">
-            <h1>Bloodline</h1>
-            <p class="premise">
-                You cannot control your party in battle. Instead, you breed them.
-                Between fights, pair up the creatures who survived, pay gold to raise
-                their children, and watch their traits and roles drift with every
-                generation. The boss is breeding too: it keeps a population of attack
-                patterns, studies how your party fought, and evolves new ones to beat you.
-                It is an endless boss rush: every level the boss grows stronger and
-                learns new skills. Spend gold to raise your traits' caps and unlock
-                skills, and see how far your bloodline can go.
-            </p>
-            <button id="start-button" class="big-button">New run</button>
-            <button id="continue-button" class="big-button">Continue run</button>
+            <!-- The dungeon scene is drawn by js/title.js; the buttons sit on top of it -->
+            <div class="title-scene">
+                <canvas id="title-canvas" width="480" height="270"></canvas>
+                <h1 class="title-hidden-name">Bloodline</h1>
+                <p class="title-tagline">An evolving boss rush</p>
+                <div class="title-menu">
+                    <button id="start-button" class="big-button title-button">New run</button>
+                    <button id="continue-button" class="big-button title-button">Continue run</button>
+                </div>
+            </div>
+            <details class="title-premise">
+                <summary>How it plays</summary>
+                <p class="premise">
+                    You cannot control your party in battle. Instead, you breed them.
+                    Between fights, pair up the creatures who survived, pay gold to raise
+                    their children, and watch their traits and roles drift with every
+                    generation. The boss is breeding too: it keeps a population of attack
+                    patterns, studies how your party fought, and evolves new ones to beat you.
+                    It is an endless boss rush: every level the boss grows stronger and
+                    learns new skills. Spend gold to raise your traits' caps and unlock
+                    skills, and see how far your bloodline can go.
+                </p>
+            </details>
         </section>
 
         <!-- FIGHT SCREEN -->
@@ -157,6 +167,7 @@
     <script src="js/report.js"></script>
     <script src="js/sound.js"></script>
     <script src="js/ui.js"></script>
+    <script src="js/title.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

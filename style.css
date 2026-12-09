@@ -63,20 +63,121 @@ main {
     display: block;
 }
 
+/* ---------- Title screen: a pixel-art dungeon (js/title.js) ---------- */
+
 #screen-title {
-    max-width: 640px;
-    margin: 60px auto;
-    text-align: center;
+    max-width: 960px;
+    margin: 24px auto;
 }
 
-#screen-title h1 {
-    font-size: 48px;
-    color: #d9534f;
+.title-scene {
+    position: relative;
+    border: 2px solid #14121a;
+    box-shadow: 0 0 0 2px #2c2438, 0 12px 40px rgba(0, 0, 0, 0.6);
+    background: #0b0a0e;
+}
+
+#title-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    image-rendering: pixelated;      /* keep the 1x pixels square when scaled up */
+}
+
+/* The logo is part of the picture; this heading is for screen readers */
+.title-hidden-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+.title-tagline {
+    position: absolute;
+    top: 23%;
+    left: 0;
+    right: 0;
+    margin: 0;
+    text-align: center;
+    color: #c9b9a0;
+    font-size: 13px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 0 #000;
+}
+
+.title-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 5%;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+}
+
+/* Carved stone plaques with a red glow */
+.big-button.title-button {
+    min-width: 170px;
+    margin: 0;
+    padding: 10px 22px;
+    background: linear-gradient(#4a4352, #2c2733 55%, #221e28);
+    color: #e8dcc2;
+    border: 2px solid #14121a;
+    border-radius: 0;
+    box-shadow: inset 0 2px 0 #6a6274, inset 0 -2px 0 #16131b, 0 4px 0 #0b0a0e;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 0 #000;
+}
+
+.big-button.title-button:hover:not(:disabled) {
+    background: linear-gradient(#5a3040, #3a1f2a 55%, #2a1620);
+    color: #ffd9de;
+    box-shadow: inset 0 2px 0 #a8324a, inset 0 -2px 0 #16131b, 0 4px 0 #0b0a0e, 0 0 18px rgba(200, 40, 60, 0.55);
+}
+
+.big-button.title-button:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 2px 0 #a8324a, inset 0 -2px 0 #16131b, 0 2px 0 #0b0a0e;
+}
+
+.title-premise {
+    margin: 14px auto 0 auto;
+    max-width: 680px;
+    color: #b8bcc8;
+}
+
+.title-premise summary {
+    cursor: pointer;
+    text-align: center;
+    color: #c9b9a0;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-size: 13px;
 }
 
 .premise {
     color: #b8bcc8;
-    margin-bottom: 30px;
+    margin: 10px 0 0 0;
+}
+
+/* On a phone the buttons go under the picture instead of on top of it */
+@media (max-width: 600px) {
+    .title-tagline {
+        top: 22%;
+        font-size: 10px;
+    }
+    .title-menu {
+        position: static;
+        padding: 12px;
+        flex-direction: column;
+        align-items: stretch;
+        background: #0b0a0e;
+    }
 }
 
 #screen-end {

@@ -2890,5 +2890,33 @@ BL.ASSET_DATA = {
         "frames": 1
       }
     }
+  },
+  "title": {
+    "width": 480,
+    "height": 270,
+    "background": "assets/title/background.png",
+    "logo": "assets/title/logo.png",
+    "logoSize": [
+      220,
+      52
+    ],
+    "torches": [
+      {
+        "x": 122,
+        "y": 124
+      },
+      {
+        "x": 358,
+        "y": 124
+      }
+    ],
+    "gate": {
+      "x": 240,
+      "halfWidth": 54,
+      "spring": 142,
+      "bottom": 204
+    },
+    "eyesY": 172,
+    "floorTop": 204
   }
 };

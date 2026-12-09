@@ -90,6 +90,14 @@ BL.UI.show = function (screenId) {
     if (screen) {
         screen.classList.add("active");
     }
+    // The animated title scene only runs while you can see it
+    if (BL.Title) {
+        if (screenId === "screen-title") {
+            BL.Title.start();
+        } else {
+            BL.Title.stop();
+        }
+    }
 };
 
 BL.UI.setGold = function (amount) {

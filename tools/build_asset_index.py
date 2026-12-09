@@ -100,11 +100,19 @@ def collect_arena():
     return {"drawOrder": manifest["drawOrder"], "layers": layers}
 
 
+def collect_title():
+    """Title screen layout (made by tools/make_title.py), or None if it is missing."""
+    if not file_exists("assets/title/title.json"):
+        return None
+    return read_json("assets/title/title.json")
+
+
 def main():
     data = {
         "sheets": collect_sheets(),
         "effects": collect_effects(),
         "arena": collect_arena(),
+        "title": collect_title(),
     }
     text = (
         "// assets_data.js\n"

@@ -83,8 +83,12 @@ All art is drawn by code (Python + Pillow), so it can be changed and regenerated
 
     python3 tools/make_assets.py        # party, the Blood Warden and every boss type
     python3 tools/make_effects.py       # attack and skill effects, ability, trait and skill icons
+    python3 tools/make_title.py         # title screen: dungeon gate background and the logo
     python3 tools/build_asset_index.py  # always run this last (writes js/assets_data.js)
 
+- **Title screen:** a dungeon gate drawn at 480x270 and scaled up. `js/title.js` animates it: torch
+  flames, the red glow and the boss's blinking eyes in the gate, embers, fog and the party waiting
+  at the steps.
 - **Boss types:** each boss name has its own look (Gutterling, Warden, Thornback, Hexmaw, Ashen Choir,
   Voidtooth, Carrion King, The Last Gene) and the treasure floor has the Gilded Hoarder. Sheets are
   `assets/sheets/boss_<name>.png`; a missing sheet falls back to `boss.png`.
