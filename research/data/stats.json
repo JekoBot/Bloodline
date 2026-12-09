@@ -1,0 +1,39 @@
+{
+  "fixed_party": {
+    "boss_dps": {
+      "evolving_generation_1": 15.083,
+      "evolving_generation_40": 25.966,
+      "frozen_generation_40": 15.011,
+      "wilcoxon_last_generation_p": 1.73e-06
+    },
+    "won": {
+      "evolving_generation_1": 0.933,
+      "evolving_generation_40": 0.1,
+      "frozen_generation_40": 0.933,
+      "wilcoxon_last_generation_p": 5.73e-07
+    },
+    "party_deaths": {
+      "evolving_generation_1": 0.7,
+      "evolving_generation_40": 3.733,
+      "frozen_generation_40": 0.633,
+      "wilcoxon_last_generation_p": 3.23e-06
+    },
+    "diversity": {
+      "evolving_generation_1": 0.259,
+      "evolving_generation_40": 0.081,
+      "frozen_generation_40": 0.259,
+      "wilcoxon_last_generation_p": 1.86e-09
+    }
+  },
+  "full_runs": {
+    "runs_per_arm": 30,
+    "evolving_mean_level": 5.3,
+    "frozen_mean_level": 9.57,
+    "evolving_median_level": 4.0,
+    "frozen_median_level": 9.0,
+    "seeds_frozen_went_further": 25,
+    "seeds_evolving_went_further": 4,
+    "seeds_tied": 1,
+    "wilcoxon_p": 4.89e-05
+  }
+}

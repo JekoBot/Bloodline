@@ -1,0 +1,678 @@
+{
+  "settings": {
+    "seeds": 30,
+    "fixed_level": 2,
+    "fixed_generations": 40,
+    "max_fights": 70,
+    "boss_population": 6,
+    "boss_mutation_rate": 0.3,
+    "boss_mutation_strength": 0.18,
+    "boss_guided_bias": 1,
+    "adapt_share": 0.8
+  },
+  "fixed_party": {
+    "evolving": [
+      {
+        "generation": 1,
+        "boss_dps": 15.08,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.7,
+        "duration": 35,
+        "diversity": 0.259
+      },
+      {
+        "generation": 2,
+        "boss_dps": 18.08,
+        "party_win_rate": 0.7,
+        "party_deaths": 1.63,
+        "duration": 36.5,
+        "diversity": 0.1888
+      },
+      {
+        "generation": 3,
+        "boss_dps": 18.93,
+        "party_win_rate": 0.5,
+        "party_deaths": 2.33,
+        "duration": 37.2,
+        "diversity": 0.1486
+      },
+      {
+        "generation": 4,
+        "boss_dps": 19.06,
+        "party_win_rate": 0.5,
+        "party_deaths": 2.6,
+        "duration": 39,
+        "diversity": 0.1238
+      },
+      {
+        "generation": 5,
+        "boss_dps": 19.7,
+        "party_win_rate": 0.433,
+        "party_deaths": 2.63,
+        "duration": 38,
+        "diversity": 0.1076
+      },
+      {
+        "generation": 6,
+        "boss_dps": 20.22,
+        "party_win_rate": 0.367,
+        "party_deaths": 3.03,
+        "duration": 38.5,
+        "diversity": 0.1
+      },
+      {
+        "generation": 7,
+        "boss_dps": 19.95,
+        "party_win_rate": 0.333,
+        "party_deaths": 3.03,
+        "duration": 38.1,
+        "diversity": 0.0943
+      },
+      {
+        "generation": 8,
+        "boss_dps": 20.51,
+        "party_win_rate": 0.4,
+        "party_deaths": 2.87,
+        "duration": 38.2,
+        "diversity": 0.0928
+      },
+      {
+        "generation": 9,
+        "boss_dps": 20.79,
+        "party_win_rate": 0.333,
+        "party_deaths": 2.8,
+        "duration": 33.5,
+        "diversity": 0.0909
+      },
+      {
+        "generation": 10,
+        "boss_dps": 20.73,
+        "party_win_rate": 0.233,
+        "party_deaths": 3.3,
+        "duration": 37.3,
+        "diversity": 0.0919
+      },
+      {
+        "generation": 11,
+        "boss_dps": 20.99,
+        "party_win_rate": 0.333,
+        "party_deaths": 2.97,
+        "duration": 34.5,
+        "diversity": 0.0863
+      },
+      {
+        "generation": 12,
+        "boss_dps": 21.62,
+        "party_win_rate": 0.3,
+        "party_deaths": 3.2,
+        "duration": 34.9,
+        "diversity": 0.0819
+      },
+      {
+        "generation": 13,
+        "boss_dps": 21.11,
+        "party_win_rate": 0.367,
+        "party_deaths": 2.93,
+        "duration": 35.7,
+        "diversity": 0.0819
+      },
+      {
+        "generation": 14,
+        "boss_dps": 21.28,
+        "party_win_rate": 0.333,
+        "party_deaths": 3.1,
+        "duration": 33.8,
+        "diversity": 0.0849
+      },
+      {
+        "generation": 15,
+        "boss_dps": 22.39,
+        "party_win_rate": 0.2,
+        "party_deaths": 3.43,
+        "duration": 32.2,
+        "diversity": 0.0831
+      },
+      {
+        "generation": 16,
+        "boss_dps": 22.81,
+        "party_win_rate": 0.167,
+        "party_deaths": 3.57,
+        "duration": 31.9,
+        "diversity": 0.0828
+      },
+      {
+        "generation": 17,
+        "boss_dps": 22.41,
+        "party_win_rate": 0.233,
+        "party_deaths": 3.27,
+        "duration": 33,
+        "diversity": 0.083
+      },
+      {
+        "generation": 18,
+        "boss_dps": 23.43,
+        "party_win_rate": 0.167,
+        "party_deaths": 3.53,
+        "duration": 31.4,
+        "diversity": 0.0815
+      },
+      {
+        "generation": 19,
+        "boss_dps": 22.82,
+        "party_win_rate": 0.2,
+        "party_deaths": 3.43,
+        "duration": 31,
+        "diversity": 0.0823
+      },
+      {
+        "generation": 20,
+        "boss_dps": 23.94,
+        "party_win_rate": 0.133,
+        "party_deaths": 3.6,
+        "duration": 29.8,
+        "diversity": 0.0783
+      },
+      {
+        "generation": 21,
+        "boss_dps": 23.85,
+        "party_win_rate": 0.1,
+        "party_deaths": 3.63,
+        "duration": 30,
+        "diversity": 0.0783
+      },
+      {
+        "generation": 22,
+        "boss_dps": 23.47,
+        "party_win_rate": 0.167,
+        "party_deaths": 3.5,
+        "duration": 30.2,
+        "diversity": 0.0809
+      },
+      {
+        "generation": 23,
+        "boss_dps": 24.29,
+        "party_win_rate": 0.133,
+        "party_deaths": 3.57,
+        "duration": 28.1,
+        "diversity": 0.0806
+      },
+      {
+        "generation": 24,
+        "boss_dps": 24.12,
+        "party_win_rate": 0.167,
+        "party_deaths": 3.43,
+        "duration": 28.6,
+        "diversity": 0.081
+      },
+      {
+        "generation": 25,
+        "boss_dps": 24.35,
+        "party_win_rate": 0.167,
+        "party_deaths": 3.33,
+        "duration": 27.3,
+        "diversity": 0.0832
+      },
+      {
+        "generation": 26,
+        "boss_dps": 24.94,
+        "party_win_rate": 0.2,
+        "party_deaths": 3.3,
+        "duration": 27.8,
+        "diversity": 0.0835
+      },
+      {
+        "generation": 27,
+        "boss_dps": 24.97,
+        "party_win_rate": 0.167,
+        "party_deaths": 3.4,
+        "duration": 27.8,
+        "diversity": 0.0802
+      },
+      {
+        "generation": 28,
+        "boss_dps": 25.72,
+        "party_win_rate": 0.167,
+        "party_deaths": 3.57,
+        "duration": 27.6,
+        "diversity": 0.0801
+      },
+      {
+        "generation": 29,
+        "boss_dps": 25.22,
+        "party_win_rate": 0.1,
+        "party_deaths": 3.67,
+        "duration": 28.2,
+        "diversity": 0.081
+      },
+      {
+        "generation": 30,
+        "boss_dps": 25.39,
+        "party_win_rate": 0.133,
+        "party_deaths": 3.7,
+        "duration": 29,
+        "diversity": 0.0834
+      },
+      {
+        "generation": 31,
+        "boss_dps": 25.96,
+        "party_win_rate": 0.133,
+        "party_deaths": 3.7,
+        "duration": 27.9,
+        "diversity": 0.0821
+      },
+      {
+        "generation": 32,
+        "boss_dps": 26.2,
+        "party_win_rate": 0.033,
+        "party_deaths": 3.87,
+        "duration": 28.7,
+        "diversity": 0.0794
+      },
+      {
+        "generation": 33,
+        "boss_dps": 26.48,
+        "party_win_rate": 0.133,
+        "party_deaths": 3.63,
+        "duration": 27.7,
+        "diversity": 0.0784
+      },
+      {
+        "generation": 34,
+        "boss_dps": 25.92,
+        "party_win_rate": 0.067,
+        "party_deaths": 3.8,
+        "duration": 28.9,
+        "diversity": 0.0801
+      },
+      {
+        "generation": 35,
+        "boss_dps": 25.49,
+        "party_win_rate": 0.067,
+        "party_deaths": 3.8,
+        "duration": 28.7,
+        "diversity": 0.0796
+      },
+      {
+        "generation": 36,
+        "boss_dps": 25.44,
+        "party_win_rate": 0.1,
+        "party_deaths": 3.7,
+        "duration": 28.5,
+        "diversity": 0.0839
+      },
+      {
+        "generation": 37,
+        "boss_dps": 25.42,
+        "party_win_rate": 0.167,
+        "party_deaths": 3.7,
+        "duration": 29.2,
+        "diversity": 0.0822
+      },
+      {
+        "generation": 38,
+        "boss_dps": 26.07,
+        "party_win_rate": 0.067,
+        "party_deaths": 3.8,
+        "duration": 27.6,
+        "diversity": 0.0806
+      },
+      {
+        "generation": 39,
+        "boss_dps": 25.78,
+        "party_win_rate": 0.067,
+        "party_deaths": 3.73,
+        "duration": 28.2,
+        "diversity": 0.0834
+      },
+      {
+        "generation": 40,
+        "boss_dps": 25.97,
+        "party_win_rate": 0.1,
+        "party_deaths": 3.73,
+        "duration": 28.1,
+        "diversity": 0.0813
+      }
+    ],
+    "frozen": [
+      {
+        "generation": 1,
+        "boss_dps": 15.08,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.7,
+        "duration": 35,
+        "diversity": 0.259
+      },
+      {
+        "generation": 2,
+        "boss_dps": 15.51,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.57,
+        "duration": 33,
+        "diversity": 0.259
+      },
+      {
+        "generation": 3,
+        "boss_dps": 15.54,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.53,
+        "duration": 34.6,
+        "diversity": 0.259
+      },
+      {
+        "generation": 4,
+        "boss_dps": 15.14,
+        "party_win_rate": 0.967,
+        "party_deaths": 0.6,
+        "duration": 35,
+        "diversity": 0.259
+      },
+      {
+        "generation": 5,
+        "boss_dps": 15.31,
+        "party_win_rate": 0.9,
+        "party_deaths": 0.63,
+        "duration": 33.4,
+        "diversity": 0.259
+      },
+      {
+        "generation": 6,
+        "boss_dps": 16.02,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.7,
+        "duration": 34.2,
+        "diversity": 0.259
+      },
+      {
+        "generation": 7,
+        "boss_dps": 15.67,
+        "party_win_rate": 0.9,
+        "party_deaths": 0.7,
+        "duration": 33.5,
+        "diversity": 0.259
+      },
+      {
+        "generation": 8,
+        "boss_dps": 15.4,
+        "party_win_rate": 0.967,
+        "party_deaths": 0.5,
+        "duration": 34,
+        "diversity": 0.259
+      },
+      {
+        "generation": 9,
+        "boss_dps": 15.27,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.67,
+        "duration": 35,
+        "diversity": 0.259
+      },
+      {
+        "generation": 10,
+        "boss_dps": 15.25,
+        "party_win_rate": 0.9,
+        "party_deaths": 0.7,
+        "duration": 33.7,
+        "diversity": 0.259
+      },
+      {
+        "generation": 11,
+        "boss_dps": 15.61,
+        "party_win_rate": 0.967,
+        "party_deaths": 0.57,
+        "duration": 33.3,
+        "diversity": 0.259
+      },
+      {
+        "generation": 12,
+        "boss_dps": 15.04,
+        "party_win_rate": 0.967,
+        "party_deaths": 0.6,
+        "duration": 35.1,
+        "diversity": 0.259
+      },
+      {
+        "generation": 13,
+        "boss_dps": 15.39,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.7,
+        "duration": 33.9,
+        "diversity": 0.259
+      },
+      {
+        "generation": 14,
+        "boss_dps": 15.26,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.6,
+        "duration": 34.9,
+        "diversity": 0.259
+      },
+      {
+        "generation": 15,
+        "boss_dps": 15.69,
+        "party_win_rate": 0.967,
+        "party_deaths": 0.53,
+        "duration": 32.9,
+        "diversity": 0.259
+      },
+      {
+        "generation": 16,
+        "boss_dps": 15.34,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.53,
+        "duration": 33.5,
+        "diversity": 0.259
+      },
+      {
+        "generation": 17,
+        "boss_dps": 15.28,
+        "party_win_rate": 0.9,
+        "party_deaths": 0.57,
+        "duration": 34.5,
+        "diversity": 0.259
+      },
+      {
+        "generation": 18,
+        "boss_dps": 15.58,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.6,
+        "duration": 33.7,
+        "diversity": 0.259
+      },
+      {
+        "generation": 19,
+        "boss_dps": 15.51,
+        "party_win_rate": 0.967,
+        "party_deaths": 0.6,
+        "duration": 33.6,
+        "diversity": 0.259
+      },
+      {
+        "generation": 20,
+        "boss_dps": 15.2,
+        "party_win_rate": 0.9,
+        "party_deaths": 0.7,
+        "duration": 35.1,
+        "diversity": 0.259
+      },
+      {
+        "generation": 21,
+        "boss_dps": 15.29,
+        "party_win_rate": 0.967,
+        "party_deaths": 0.47,
+        "duration": 34,
+        "diversity": 0.259
+      },
+      {
+        "generation": 22,
+        "boss_dps": 15.29,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.67,
+        "duration": 34.4,
+        "diversity": 0.259
+      },
+      {
+        "generation": 23,
+        "boss_dps": 15.23,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.57,
+        "duration": 34.5,
+        "diversity": 0.259
+      },
+      {
+        "generation": 24,
+        "boss_dps": 15.45,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.6,
+        "duration": 34.6,
+        "diversity": 0.259
+      },
+      {
+        "generation": 25,
+        "boss_dps": 15.3,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.8,
+        "duration": 35.6,
+        "diversity": 0.259
+      },
+      {
+        "generation": 26,
+        "boss_dps": 15.62,
+        "party_win_rate": 0.9,
+        "party_deaths": 0.7,
+        "duration": 35,
+        "diversity": 0.259
+      },
+      {
+        "generation": 27,
+        "boss_dps": 15.35,
+        "party_win_rate": 0.9,
+        "party_deaths": 0.7,
+        "duration": 33.8,
+        "diversity": 0.259
+      },
+      {
+        "generation": 28,
+        "boss_dps": 15.4,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.57,
+        "duration": 33.7,
+        "diversity": 0.259
+      },
+      {
+        "generation": 29,
+        "boss_dps": 15.4,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.57,
+        "duration": 32.9,
+        "diversity": 0.259
+      },
+      {
+        "generation": 30,
+        "boss_dps": 15.17,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.6,
+        "duration": 34,
+        "diversity": 0.259
+      },
+      {
+        "generation": 31,
+        "boss_dps": 15.45,
+        "party_win_rate": 0.967,
+        "party_deaths": 0.6,
+        "duration": 34.4,
+        "diversity": 0.259
+      },
+      {
+        "generation": 32,
+        "boss_dps": 15.25,
+        "party_win_rate": 0.9,
+        "party_deaths": 0.6,
+        "duration": 33.9,
+        "diversity": 0.259
+      },
+      {
+        "generation": 33,
+        "boss_dps": 15.12,
+        "party_win_rate": 0.967,
+        "party_deaths": 0.6,
+        "duration": 34.4,
+        "diversity": 0.259
+      },
+      {
+        "generation": 34,
+        "boss_dps": 15.88,
+        "party_win_rate": 0.9,
+        "party_deaths": 0.83,
+        "duration": 33.8,
+        "diversity": 0.259
+      },
+      {
+        "generation": 35,
+        "boss_dps": 15.71,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.67,
+        "duration": 33.7,
+        "diversity": 0.259
+      },
+      {
+        "generation": 36,
+        "boss_dps": 15.16,
+        "party_win_rate": 0.9,
+        "party_deaths": 0.97,
+        "duration": 36.3,
+        "diversity": 0.259
+      },
+      {
+        "generation": 37,
+        "boss_dps": 15.86,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.7,
+        "duration": 34.2,
+        "diversity": 0.259
+      },
+      {
+        "generation": 38,
+        "boss_dps": 15.89,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.67,
+        "duration": 33.6,
+        "diversity": 0.259
+      },
+      {
+        "generation": 39,
+        "boss_dps": 15.02,
+        "party_win_rate": 0.9,
+        "party_deaths": 0.8,
+        "duration": 34.8,
+        "diversity": 0.259
+      },
+      {
+        "generation": 40,
+        "boss_dps": 15.01,
+        "party_win_rate": 0.933,
+        "party_deaths": 0.63,
+        "duration": 33.7,
+        "diversity": 0.259
+      }
+    ]
+  },
+  "full_runs": {
+    "evolving": {
+      "mean_best_level": 5.3,
+      "min_best_level": 1,
+      "max_best_level": 14,
+      "mean_fights": 6.3,
+      "mean_losses": 1,
+      "runs_hitting_fight_limit": 0
+    },
+    "frozen": {
+      "mean_best_level": 9.57,
+      "min_best_level": 3,
+      "max_best_level": 18,
+      "mean_fights": 10.6,
+      "mean_losses": 1,
+      "runs_hitting_fight_limit": 0
+    }
+  },
+  "seconds_taken": 21
+}

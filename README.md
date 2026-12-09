@@ -77,6 +77,12 @@ Speed, range and Dodge are not counted. Tune it in CONFIG.adapt.
   the meter is locked for 8 seconds.
 - Bosses also hit harder per level but have less health, so fights are shorter and sharper.
 
+## Research data
+
+`node tools/research_run.js` runs the boss GA with no browser (evolving vs frozen boss, 30 seeds each)
+and saves the data in `research/data/`. `python3 tools/research_charts.py` makes the figures and
+statistics. The results and their limits are written up in `research/ga-experiments.md`.
+
 ## Art
 
 All art is drawn by code (Python + Pillow), so it can be changed and regenerated:
