@@ -329,7 +329,6 @@ function createBattleState(party, bossPopulation, level, options) {
         feed: [],            // live feed lines (skills used in real time)
         apex: BL.Boss && BL.Boss.apexRule ? BL.Boss.apexRule(level) : null,
         frenzyOn: false,
-        commands: { fallBack: { activeUntil: -1, readyAt: 0 }, focus: { activeUntil: -1, readyAt: 0 } },
         shake: 0,            // screen shake strength in pixels
         hitStop: 0,          // seconds left of a short freeze on a big hit
         lastHitStop: -9,
@@ -579,10 +578,6 @@ function addHitStop(state) {
     }
 }
 
-// Is a command (Fall back / Focus) running right now?
-function commandActive(state, name) {
-    return state.time < state.commands[name].activeUntil;
-}
 
 // Apex Frenzy: every 15 s (from 10 s in) the boss goes berserk for 5 s
 function frenzyActive(state) {
@@ -763,9 +758,6 @@ function fighterDamageMultiplier(state, fighter) {
         } else {
             multiplier = multiplier * (1 + 0.45 * (0.7 - hpFraction) / 0.7);
         }
-    }
-    if (commandActive(state, "focus")) {
-        multiplier = multiplier * BL.CONFIG.commands.focus.damage;
     }
     const bossFraction = state.boss.hp / state.boss.maxHp;
     if (fighter.geneTraits.indexOf("pred") !== -1) {
@@ -1195,12 +1187,7 @@ function updateFighters(state, dt) {
             fighter.dodging = false;
             continue;
         }
-        // Focus command: attacks come faster
-        if (commandActive(state, "focus")) {
-            fighter.attackTimer -= dt * BL.CONFIG.commands.focus.attackSpeed;
-        } else {
-            fighter.attackTimer -= dt;
-        }
+        fighter.attackTimer -= dt;
         fighter.stats.timeAlive += dt;
         updateFighterStatus(state, fighter, dt);
 
@@ -1217,19 +1204,6 @@ function updateFighters(state, dt) {
             fighter.moveSpeed = 0;
         } else {
             fighter.wasDodging = false;
-        }
-
-        // Fall back command: back away from the boss (attacks still happen in range)
-        if (commandActive(state, "fallBack") && !fighter.dodging) {
-            const boss = state.boss;
-            const bossDistance = distanceBetween(fighter.x, fighter.y, boss.x, boss.y);
-            if (bossDistance < 190) {
-                const awayX = fighter.x + (fighter.x - boss.x) / Math.max(1, bossDistance) * 60;
-                const awayY = fighter.y + (fighter.y - boss.y) / Math.max(1, bossDistance) * 60;
-                moveToward(fighter, awayX, awayY, fighter.moveSpeed * 1.2 * dt);
-                keepInArena(fighter, MEMBER_RADIUS);
-            }
-            fighter.moveSpeed = 0;
         }
 
         if (fighter.ai === "tank" || fighter.ai === "melee") {
@@ -1294,7 +1268,7 @@ function dodgeTelegraphs(state, fighter, dt) {
     for (let i = 0; i < state.telegraphs.length; i++) {
         const telegraph = state.telegraphs[i];
         const age = telegraph.total - telegraph.timer;
-        if (age < fighter.reactionDelay && !commandActive(state, "fallBack")) {
+        if (age < fighter.reactionDelay) {
             continue;
         }
         const point = BL.BossKit.nearestPoint(telegraph, fighter.x, fighter.y);
@@ -2461,41 +2435,6 @@ BL.Battle.stop = function () {
     animationFrameId = null;
     currentState = null;
     endCallback = null;
-};
-
-// Player commands during a fight. Returns true if it was used.
-BL.Battle.useCommand = function (name) {
-    const state = currentState;
-    const command = BL.CONFIG.commands[name];
-    if (!state || state.finished || !command || state.time < state.commands[name].readyAt) {
-        return false;
-    }
-    state.commands[name].activeUntil = state.time + command.duration;
-    state.commands[name].readyAt = state.time + command.cooldown;
-    addFeed(state, "You ordered " + command.label + "!", "party");
-    sound(state, "command");
-    for (let i = 0; i < state.fighters.length; i++) {
-        if (state.fighters[i].alive && i === 0) {
-            addCallout(state, state.fighters[i], command.label + "!", "#9ee7a8");
-        }
-    }
-    return true;
-};
-
-// For the command buttons: { name: { active, secondsLeft } }
-BL.Battle.commandStatus = function () {
-    const status = {};
-    for (const name in BL.CONFIG.commands) {
-        if (!currentState) {
-            status[name] = { active: false, secondsLeft: 0 };
-            continue;
-        }
-        status[name] = {
-            active: commandActive(currentState, name),
-            secondsLeft: Math.max(0, currentState.commands[name].readyAt - currentState.time)
-        };
-    }
-    return status;
 };
 
 // main.js passes a function that receives each live feed entry ({ time, text, kind })

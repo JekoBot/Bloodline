@@ -613,22 +613,12 @@ ul.history li.lost { color: #ff9b9b; }
     to { opacity: 1; transform: translateX(0); background: transparent; }
 }
 
-/* ---------- Commands, tabs, scouting, rewards ---------- */
+/* ---------- Tabs, scouting, rewards ---------- */
 
 .small-button {
     margin-left: 12px;
     padding: 2px 8px;
     font-size: 12px;
-}
-
-.command-spacer {
-    margin-left: 18px;
-}
-
-.command-button.command-active {
-    background: #2f6b3d;
-    border-color: #7dff9b;
-    color: #ffffff;
 }
 
 .tabs {

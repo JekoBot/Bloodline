@@ -264,14 +264,6 @@ BL.CONFIG = {
         overclock: { label: "Overclock",   good: "under 33% health its cooldowns are 25% shorter", cost: "it takes 15% more damage at that point" }
     },
 
-    // Commands you can give during a fight (buttons or keys 1 and 2)
-    commands: {
-        fallBack: { label: "Fall back", key: "1", duration: 2.5, cooldown: 15,
-                    text: "Everyone reacts instantly to telegraphs and backs away from the boss" },
-        focus:    { label: "Focus",     key: "2", duration: 5,   cooldown: 20, damage: 1.35, attackSpeed: 1.4,
-                    text: "35% more damage and 40% faster attacks for a few seconds" }
-    },
-
     // Every 5th level is an Apex boss with one special rule, more health and a bigger reward
     apex: {
         every: 5,

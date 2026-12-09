@@ -78,7 +78,7 @@ Settings used: boss population 6, mutation rate and strength from `CONFIG.boss`,
 
 ## Limits of this data (say these in the paper)
 
-- **The player is a script, not a person.** It never uses fight commands, retire/reserve, drills or surges, and it picks rewards by a fixed order. Real players will go further and adapt back. Treat Experiment 2 as a *relative* comparison between bosses, not a prediction of how far people get.
+- **The player is a script, not a person.** It never uses retire/reserve, drills or surges, and it picks rewards by a fixed order. Real players will go further and adapt back. Treat Experiment 2 as a *relative* comparison between bosses, not a prediction of how far people get.
 - **Most scripted runs end on the first loss** with fewer than 2 survivors. A stronger script would give longer runs and a better test of "keeping pace".
 - **One fixed level (2) and one party per seed in Experiment 1.** Other levels may differ. At level 3 the starter party already loses about 85% of fights, which leaves little room to measure.
 - **Fast convergence (low diversity) is a design risk.** Benford & Lehre (2025) argue that diverse opponents speed up coevolution. If players report that the boss becomes predictable, look at diversity first, for example a higher mutation rate or a diversity bonus.

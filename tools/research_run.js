@@ -209,10 +209,9 @@ function runFixedParty(seed, arm) {
 //  - spend every training point on "Train" (all-round), round robin
 //  - take the first reward in REWARD_ORDER that is offered
 //  - spend spare gold on the cheapest cap upgrade, keeping enough for breeding
-//  - fight commands are never used (headless fights have no player input)
 // ---------------------------------------------------------------------------
 
-const REWARD_ORDER = ["recruit", "train", "cap", "gold", "skill", "gene", "surge", "command"];
+const REWARD_ORDER = ["recruit", "train", "cap", "gold", "skill", "gene", "surge"];
 
 function makeRewards(run) {
     // A simpler copy of makeRewards in main.js: the choices that change the numbers

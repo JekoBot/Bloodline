@@ -35,9 +35,8 @@ No build step, no libraries.
 
 ## During a fight
 
-- **Commands:** press **1** (Fall back: everyone reacts instantly and backs off) or **2** (Focus: more damage
-  and faster attacks for a few seconds). Each has a cooldown. You start without them: each one is
-  unlocked by picking it as a victory reward.
+- **Fights are fully automatic.** You shape the party only between fights (breeding, training, rewards),
+  so everything they do in battle comes from their genes and training.
 - **Live feed** beside the arena shows every skill as it happens. Press **M** to mute the sound.
 - Every 5th level is an **Apex** boss with a special rule (Shrinking Arena, Frenzy, Blood Moon),
   more health and a bigger reward.
@@ -123,7 +122,7 @@ Focus is great here.
 ## Between fights
 
 - After a win you **pick one of three rewards** (gold, a rare gene, a free Mutation Surge, a skill,
-  a cap raise, a recruit, a training camp or a fight command). Apex wins offer four.
+  a cap raise, a recruit or a training camp). Apex wins offer four.
 - The **scouting report** shows the next boss: new skills, its favourite skill, who it will hunt and its traits.
 - The breeding screen has tabs: Breed, Upgrades and History.
 

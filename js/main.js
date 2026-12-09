@@ -31,7 +31,6 @@ window.BL = window.BL || {};
         pendingRewards: [],     // the reward choices after a win (pick one)
         freeSurges: 0,          // Mutation Surges won as a reward (no extra gold)
         lastStrategy: "open",   // new slots start with the strategy you used last
-        unlockedCommands: [],   // fight commands won as rewards (Fall back, Focus)
         winsSinceTreasure: 0,
         reserve: [],            // retired heroes: parents, recallable, and step in after a wipe   // a treasure floor comes after every CONFIG.treasure.every wins
         survivors: [],          // creatures that can be parents on the breeding screen
@@ -57,7 +56,6 @@ window.BL = window.BL || {};
         state.freeSurges = 0;
         state.trainingPoints = 0;
         state.lastStrategy = "open";
-        state.unlockedCommands = [];
         state.reserve = [];
         state.winsSinceTreasure = 0;
 
@@ -92,77 +90,13 @@ window.BL = window.BL || {};
         BL.Battle.start(canvas, state.party, state.bossPopulation, state.level, onFightEnd);
         BL.Battle.setSpeed(state.speed);
         highlightSpeedButton();
-        startCommandButtons();
     }
 
-    // ---------- Commands during a fight (buttons, or keys 1 and 2) ----------
-
-    let commandTimer = null;
-
-    function useCommand(name) {
-        if (state.unlockedCommands.indexOf(name) === -1) {
-            return;     // not unlocked yet: commands are won as victory rewards
-        }
-        if (BL.Battle.useCommand(name)) {
-            updateCommandButtons();
-        }
-    }
-
-    // Show "ready", "active" or the seconds left on each command button
-    function updateCommandButtons() {
-        const status = BL.Battle.commandStatus();
-        document.getElementById("command-label").textContent =
-            state.unlockedCommands.length > 0 ? "Commands:" : "Commands: win them as rewards";
-        for (const name in BL.CONFIG.commands) {
-            const button = document.getElementById("command-" + name);
-            if (!button) {
-                continue;
-            }
-            // Locked commands stay hidden until a reward unlocks them
-            const unlocked = state.unlockedCommands.indexOf(name) !== -1;
-            button.style.display = unlocked ? "" : "none";
-            const command = BL.CONFIG.commands[name];
-            let text = command.label + " [" + command.key + "]";
-            if (status[name].active) {
-                text = command.label + ": active!";
-            } else if (status[name].secondsLeft > 0) {
-                text = command.label + " (" + Math.ceil(status[name].secondsLeft) + "s)";
-            }
-            button.textContent = text;
-            button.disabled = status[name].secondsLeft > 0 && !status[name].active;
-            button.classList.toggle("command-active", status[name].active);
-        }
-    }
-
-    function startCommandButtons() {
-        if (commandTimer) {
-            clearInterval(commandTimer);
-        }
-        updateCommandButtons();
-        commandTimer = setInterval(updateCommandButtons, 200);
-    }
-
-    function setupCommandButtons() {
-        for (const name in BL.CONFIG.commands) {
-            const button = document.getElementById("command-" + name);
-            button.title = BL.CONFIG.commands[name].text;
-            button.addEventListener("click", function () {
-                useCommand(name);
-            });
-        }
-        // Keyboard: 1 and 2 for commands, M to mute
+    // Keyboard: M to mute
+    function setupKeys() {
         document.addEventListener("keydown", function (event) {
             if (event.key === "m" || event.key === "M") {
                 toggleSound();
-                return;
-            }
-            if (!document.getElementById("screen-fight").classList.contains("active")) {
-                return;
-            }
-            for (const name in BL.CONFIG.commands) {
-                if (event.key === BL.CONFIG.commands[name].key) {
-                    useCommand(name);
-                }
             }
         });
     }
@@ -175,10 +109,6 @@ window.BL = window.BL || {};
     // Called by battle.js when the fight is over
     function onFightEnd(result) {
         state.lastResult = result;
-        if (commandTimer) {
-            clearInterval(commandTimer);
-            commandTimer = null;
-        }
         BL.Sound.play(result.won ? "win" : "lose");
 
         // 1. Score every creature that fought (role-relative fitness)
@@ -394,14 +324,9 @@ window.BL = window.BL || {};
         BL.Battle.start(canvas, state.party, treasurePatterns(), state.level, onTreasureEnd, { treasure: true });
         BL.Battle.setSpeed(state.speed);
         highlightSpeedButton();
-        startCommandButtons();
     }
 
     function onTreasureEnd(result) {
-        if (commandTimer) {
-            clearInterval(commandTimer);
-            commandTimer = null;
-        }
         // Nobody can die on a treasure floor, but keep everyone alive just in case
         for (let i = 0; i < state.party.length; i++) {
             state.party[i].alive = true;
@@ -644,15 +569,6 @@ window.BL = window.BL || {};
         const traitKeys = Object.keys(BL.CONFIG.traits);
         options.push({ type: "cap", trait: BL.pick(traitKeys) });
 
-        // A fight command you don't have yet
-        const lockedCommands = [];
-        for (const name in BL.CONFIG.commands) {
-            if (state.unlockedCommands.indexOf(name) === -1) lockedCommands.push(name);
-        }
-        if (lockedCommands.length > 0) {
-            options.push({ type: "command", command: BL.pick(lockedCommands) });
-        }
-
         // Recruit: only useful if someone died
         if (alive.length < BL.CONFIG.partySize) {
             const counts = BL.Party.countRoles(alive);
@@ -690,7 +606,6 @@ window.BL = window.BL || {};
         if (reward.type === "train") return "Upgraded: double points.";
         if (reward.type === "surge") return "Upgraded: two free Surges.";
         if (reward.type === "skill") return "Upgraded: unlocks a second skill too.";
-        if (reward.type === "command") return "Upgraded: unlocks every command.";
         if (reward.type === "recruit") return "Upgraded: the recruit arrives trained.";
         if (reward.type === "gene") return "Upgraded: they also train once.";
         return "";
@@ -713,10 +628,6 @@ window.BL = window.BL || {};
             return { title: trait.label + " cap +" + trait.capStep, text: "Raises how high " + trait.label + " can go, for free." };
         }
         if (reward.type === "recruit") return { title: "Recruit a " + BL.CONFIG.roles[reward.role].label, text: "A fresh creature fills an empty slot." };
-        if (reward.type === "command") {
-            const command = BL.CONFIG.commands[reward.command];
-            return { title: "Learn command: " + command.label, text: command.text + ". Use it in fights with key " + command.key + "." };
-        }
         return { title: reward.type, text: "" };
     }
 
@@ -765,15 +676,6 @@ window.BL = window.BL || {};
             }
         } else if (reward.type === "cap") {
             state.caps[reward.trait] = (state.caps[reward.trait] || 0) + times;
-        } else if (reward.type === "command") {
-            if (state.unlockedCommands.indexOf(reward.command) === -1) {
-                state.unlockedCommands.push(reward.command);
-            }
-            if (reward.upgraded) {
-                for (const name in BL.CONFIG.commands) {
-                    if (state.unlockedCommands.indexOf(name) === -1) state.unlockedCommands.push(name);
-                }
-            }
         } else if (reward.type === "recruit") {
             const recruit = BL.Party.randomCreature(reward.role);
             let generation = 1;
@@ -1244,7 +1146,6 @@ window.BL = window.BL || {};
             freeSurges: state.freeSurges,
             trainingPoints: state.trainingPoints,
             lastStrategy: state.lastStrategy,
-            unlockedCommands: state.unlockedCommands,
             reserve: state.reserve,
             winsSinceTreasure: state.winsSinceTreasure
         };
@@ -1279,7 +1180,6 @@ window.BL = window.BL || {};
         state.freeSurges = data.freeSurges || 0;
         state.trainingPoints = data.trainingPoints || 0;
         state.lastStrategy = data.lastStrategy || "open";
-        state.unlockedCommands = data.unlockedCommands || [];
         state.reserve = data.reserve || [];
         state.winsSinceTreasure = data.winsSinceTreasure || 0;
         state.runOver = false;
@@ -1383,7 +1283,7 @@ window.BL = window.BL || {};
         document.getElementById("suggest-button").addEventListener("click", suggestParents);
         document.getElementById("sound-button").addEventListener("click", toggleSound);
         setupSpeedButtons();
-        setupCommandButtons();
+        setupKeys();
         setupTabs();
     }
 
